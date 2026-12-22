@@ -559,6 +559,37 @@
     color: var(--quiet);
   }
   .fb-uphead { margin-top: 2px; }
+  .fb-up-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .tts-btn {
+    border: 1px solid rgba(31, 28, 20, 0.14);
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 999px;
+    height: 22px;
+    min-width: 22px;
+    padding: 0 7px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+  .tts-btn:active { transform: scale(0.94); }
+  .tts-btn.speaking {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
   .fb-en { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
   .fb-ko { margin: 0; font-size: 13px; line-height: 1.45; color: var(--quiet); }
   .fb-notes {
@@ -1321,9 +1352,49 @@
     return String(s || '').toLowerCase().replace(/[.?!,\s]+/g, ' ').trim();
   }
 
+  let activeTtsBtn = null;
+  function speakEnglish(text, btn) {
+    if (!text) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      const mainAudio = document.getElementById('audio');
+      if (mainAudio && !mainAudio.paused) mainAudio.pause();
+      if (activeTtsBtn === btn && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btn.classList.remove('speaking');
+        activeTtsBtn = null;
+        return;
+      }
+      window.speechSynthesis.cancel();
+      if (activeTtsBtn) activeTtsBtn.classList.remove('speaking');
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const enVoice = voices.find(function (v) { return /en[-_]US/i.test(v.lang) && /google|samantha|aria|jenny|natural/i.test(v.name); })
+        || voices.find(function (v) { return /en[-_]US/i.test(v.lang); })
+        || voices.find(function (v) { return /^en/i.test(v.lang); });
+      if (enVoice) u.voice = enVoice;
+      u.onend = u.onerror = function () {
+        if (btn) btn.classList.remove('speaking');
+        if (activeTtsBtn === btn) activeTtsBtn = null;
+      };
+      activeTtsBtn = btn;
+      if (btn) btn.classList.add('speaking');
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
   function makeUpgrade(level, en, ko) {
     const box = el('div', 'fb-up');
-    box.appendChild(el('span', 'fb-pill', level));
+    const top = el('div', 'fb-up-top');
+    top.appendChild(el('span', 'fb-pill', level));
+    const speakBtn = el('button', 'tts-btn', '🔊 듣기');
+    speakBtn.type = 'button';
+    speakBtn.setAttribute('aria-label', level + ' 예문 듣기');
+    speakBtn.addEventListener('click', function () { speakEnglish(en, speakBtn); });
+    top.appendChild(speakBtn);
+    box.appendChild(top);
     box.appendChild(el('p', 'fb-en', en));
     if (ko) box.appendChild(el('p', 'fb-ko', ko));
     return box;
