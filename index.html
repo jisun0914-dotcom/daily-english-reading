@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFF9E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181611" media="(prefers-color-scheme: dark)">
 <title>룩말영어</title>
 <style>
   :root {
-    --ground: #F6F7F9;
+    --ground: #FFF9E0;
     --card: #FFFFFF;
-    --fill: #F1F2F4;
-    --text: #111214;
-    --quiet: #6B7078;
-    --faint: #9AA0A8;
-    --key: #111214;
-    --on-key: #FFFFFF;
-    --track: #E2E4E8;
-    --sk: #ECEEF1;
+    --fill: #FFF2B8;
+    --text: #1F1C14;
+    --quiet: #6E654E;
+    --faint: #9B9073;
+    --key: #FBD900;
+    --on-key: #1F1C14;
+    --track: #EBDFA8;
+    --sk: #F4EBC4;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #101114;
-      --card: #1B1D22;
-      --fill: rgb(255 255 255 / .08);
-      --text: #F4F5F7;
-      --quiet: #B6BAC4;
-      --faint: #7E8490;
-      --key: #F4F5F7;
-      --on-key: #111214;
-      --track: rgb(255 255 255 / .18);
-      --sk: #24262C;
+      --ground: #181611;
+      --card: #242119;
+      --fill: rgb(251 217 0 / .14);
+      --text: #FAF6E8;
+      --quiet: #C2BA9F;
+      --faint: #8C846C;
+      --key: #FBD900;
+      --on-key: #1F1C14;
+      --track: rgb(251 217 0 / .24);
+      --sk: #2F2B20;
     }
   }
 
@@ -64,9 +64,23 @@
   .head {
     padding: 4px 2px 2px;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
+  }
+  .head-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #FBD900;
   }
   .head h1 {
     margin: 0;
@@ -652,7 +666,10 @@
 <body>
 <div class="wrap">
   <div class="head">
-    <h1 id="headTitle">하루 한 페이지</h1>
+    <div class="head-brand">
+      <img class="brand-avatar" src="zebra.png" alt="룩말영어">
+      <h1 id="headTitle">룩말영어</h1>
+    </div>
     <div class="meta" id="headMeta"></div>
   </div>
 
