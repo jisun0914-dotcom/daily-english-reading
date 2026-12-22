@@ -1551,14 +1551,14 @@
       }
     });
 
-    // Footer handle
+    // Footer handle + direct listen URL
     ctx.fillStyle = '#1F1C14';
-    ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('@lookmal_english', 64, H - 48);
+    ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('@lookmal_english', 64, H - 56);
     ctx.fillStyle = '#6E654E';
-    ctx.font = '500 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    const footR = '하루 한 페이지 · 룩말영어';
-    ctx.fillText(footR, W - 64 - ctx.measureText(footR).width, H - 48);
+    ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
+    const footR = '🎧 jisun0914-dotcom.github.io/daily-english-reading';
+    ctx.fillText(footR, W - 64 - ctx.measureText(footR).width, H - 56);
 
     return canvas.toDataURL('image/png');
   }
