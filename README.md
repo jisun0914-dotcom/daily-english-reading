@@ -16,6 +16,7 @@
 | `index.html` | 모바일 웹 페이지 (앱 WebView도 이 페이지를 엽니다). `today.json`을 읽어서 그립니다. |
 | `today.json` | 오늘의 독해 데이터. 매일 이것만 새로 쓰면 됩니다. |
 | `dayN.mp3` | 그날의 영어 원문 오디오. 지우지 말고 날짜별로 쌓아 둡니다. |
+| `supabase/functions/reading-tutor/index.ts` | 아래 AI 대화창이 부르는 제미나이 Edge Function 소스 (비밀 키 없음). |
 
 ## 매일 업데이트하는 방법
 
@@ -53,3 +54,13 @@
 - `durationSeconds`: 오디오 길이(초, 정수).
 - `paragraphs` / `translation`: 단락 배열 (1:1 순서).
 - `vocab`: `{en, ko}` 배열 (5개 권장).
+
+## AI 과외 대화창 (제미나이)
+
+페이지 아래 **영작하기** / **궁금한 거 물어보기**를 누르면 바로 아래에 AI 대화창이 열리고,
+제미나이가 먼저 말을 겁니다. 대화 내용은 그 기기 브라우저의 `localStorage`에 Day별로 저장됩니다
+(`daily-reading-chat-v1:{day}:{write|ask}`).
+
+- AI 답변은 Supabase Edge Function `reading-tutor`가 만듭니다. 습관나무(`habit-ai`)와 같은 프로젝트(`ppiidimdbncxfkdbivzc`)라 `GEMINI_API_KEY` 시크릿을 함께 씁니다. **비밀 키는 이 저장소에 넣지 않습니다.**
+- 배포: `supabase functions deploy reading-tutor --no-verify-jwt --use-api --remote=ppiidimdbncxfkdbivzc --yes`
+- 허용 출처: `https://jisun0914-dotcom.github.io`

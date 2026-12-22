@@ -318,13 +318,7 @@
     color: var(--quiet);
   }
 
-  /* Routine & Action */
-  .routine {
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--quiet);
-    margin: 0 0 14px;
-  }
+  /* Action */
   .cta {
     appearance: none;
     border: 0;
@@ -362,6 +356,278 @@
     transition: transform 120ms ease-out;
   }
   .cta-sub:active { transform: scale(.98); }
+
+  /* AI Chat */
+  .chat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-margin-top: 12px;
+  }
+  .chat-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chat-tabs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--fill);
+  }
+  .chat-tab {
+    appearance: none;
+    border: 0;
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+  }
+  .chat-tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .08);
+  }
+  .chat-tab:active { transform: scale(.98); }
+  .chat-close {
+    appearance: none;
+    border: 0;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chat-close:active { transform: scale(.94); }
+
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 4px;
+  }
+  .msg {
+    max-width: 88%;
+    padding: 11px 14px;
+    border-radius: 18px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+  }
+  .msg.ai {
+    align-self: flex-start;
+    max-width: 94%;
+    background: var(--fill);
+    color: var(--text);
+    border-bottom-left-radius: 6px;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--key);
+    color: var(--on-key);
+    border-bottom-right-radius: 6px;
+    white-space: pre-wrap;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .msg-feedback {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .msg-text { margin: 0; white-space: pre-wrap; }
+  .msg.typing { padding: 12px 16px; }
+  .msg-error {
+    align-self: center;
+    max-width: 100%;
+    padding: 2px 8px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px rgb(128 128 128 / .14);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip-vocab {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .chip-en { font-size: 13px; font-weight: 700; }
+  .chip-ko { font-size: 11.5px; font-weight: 500; color: var(--quiet); }
+
+  .fb-praise { margin: 0; font-size: 14px; line-height: 1.5; }
+  .fb-box,
+  .fb-up {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .fb-label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--quiet);
+  }
+  .fb-uphead { margin-top: 2px; }
+  .fb-en { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+  .fb-ko { margin: 0; font-size: 13px; line-height: 1.45; color: var(--quiet); }
+  .fb-notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fb-notes li {
+    position: relative;
+    padding-left: 11px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .fb-notes li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+  }
+  .fb-pill {
+    align-self: flex-start;
+    margin-bottom: 2px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--faint);
+    animation: typingDot 1.1s ease-in-out infinite;
+  }
+  .typing i:nth-child(2) { animation-delay: .15s; }
+  .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes typingDot {
+    0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  .chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 18px;
+    background: var(--fill);
+  }
+  .chat-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    max-height: 120px;
+    padding: 10px 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .chat-input::placeholder { color: var(--faint); }
+  .chat-send {
+    appearance: none;
+    border: 0;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .chat-send svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .chat-send:disabled { opacity: .32; cursor: default; }
+  .chat-send:active:not(:disabled) { transform: scale(.95); }
 </style>
 </head>
 <body>
@@ -429,6 +695,23 @@
       <button type="button" class="cta" id="copyBtn">영작하기</button>
       <button type="button" class="cta-sub" id="askBtn">궁금한 거 물어보기</button>
     </section>
+
+    <section class="card chat-card" id="chatCard" aria-label="AI 대화창" hidden>
+      <div class="chat-top">
+        <div class="chat-tabs" role="tablist" aria-label="대화 주제">
+          <button type="button" class="chat-tab" id="tabWrite" role="tab" aria-selected="false" aria-controls="chatLog" data-mode="write">영작하기</button>
+          <button type="button" class="chat-tab" id="tabAsk" role="tab" aria-selected="false" aria-controls="chatLog" data-mode="ask">궁금한 거 물어보기</button>
+        </div>
+        <button type="button" class="chat-close" id="chatClose" aria-label="대화창 닫기">✕</button>
+      </div>
+      <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+      <form class="chat-form" id="chatForm" autocomplete="off">
+        <textarea class="chat-input" id="chatInput" rows="1" maxlength="600" placeholder="문장을 적어 주세요" aria-label="메시지 입력" enterkeyhint="send"></textarea>
+        <button type="submit" class="chat-send" id="chatSend" aria-label="보내기" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg>
+        </button>
+      </form>
+    </section>
   </div>
 </div>
 
@@ -452,14 +735,36 @@
   const retryBtn = document.getElementById('retryBtn');
   const copyBtn = document.getElementById('copyBtn');
   const askBtn = document.getElementById('askBtn');
+  const chatCard = document.getElementById('chatCard');
+  const chatLog = document.getElementById('chatLog');
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  const chatSend = document.getElementById('chatSend');
+  const chatClose = document.getElementById('chatClose');
+  const tabWrite = document.getElementById('tabWrite');
+  const tabAsk = document.getElementById('tabAsk');
 
   const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
   const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
-  const COPY_LABEL = '영작하기';
-  const ASK_LABEL = '궁금한 거 물어보기';
+
+  /* 제미나이 과외 Edge Function (공개용 publishable 키만 사용 · 비밀 키는 서버에만) */
+  const TUTOR_ENDPOINT = 'https://ppiidimdbncxfkdbivzc.supabase.co/functions/v1/reading-tutor';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nsPJV5jKD7VDn88GHfkSwA_gKpJ3aBg';
+  const CHAT_STORE_PREFIX = 'daily-reading-chat-v1';
+  const CHAT_MAX_MESSAGES = 60;
+  const CHAT_MAX_HISTORY = 8;
+  const CHAT_TIMEOUT_MS = 30000;
+  const ASK_CHIPS = [
+    '1600s는 어떻게 읽어요?',
+    'penny universities가 뭐예요?',
+    'turn into는 어떻게 써요?'
+  ];
 
   let data = null;
   let currentRate = 1;
+  let chatMode = null;
+  let chatHistory = { write: [], ask: [] };
+  let chatSending = false;
 
   function setChildren(el, nodes) {
     while (el.firstChild) el.removeChild(el.firstChild);
@@ -544,8 +849,19 @@
     setPlaying(false);
     updateUI();
 
-    copyBtn.textContent = COPY_LABEL;
-    askBtn.textContent = ASK_LABEL;
+    copyBtn.textContent = '영작하기';
+    askBtn.textContent = '궁금한 거 물어보기';
+
+    chatMode = null;
+    chatHistory = {
+      write: loadChatMessages(d.day, 'write'),
+      ask: loadChatMessages(d.day, 'ask')
+    };
+    chatCard.hidden = true;
+    chatLog.textContent = '';
+    chatInput.value = '';
+    autoGrowInput();
+    updateSendButton();
     setView('content');
   }
 
@@ -605,36 +921,368 @@
     transLabel.textContent = open ? '해석 닫기' : '해석 보기';
   });
 
-  async function copyText(text, btn, defaultLabel) {
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch (e) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand('copy');
-        ta.remove();
-      } catch (e2) { ok = false; }
-    }
-    btn.textContent = ok ? '복사했어요 ✓ 피클에 붙여넣기' : text;
-    setTimeout(function () { btn.textContent = defaultLabel; }, 1800);
+  /* ---------------- 제미나이 과외 대화창 ---------------- */
+  function chatStorageKey(day, mode) {
+    return CHAT_STORE_PREFIX + ':' + day + ':' + mode;
   }
 
-  copyBtn.addEventListener('click', function () {
+  function loadChatMessages(day, mode) {
+    try {
+      const raw = localStorage.getItem(chatStorageKey(day, mode));
+      if (!raw) return [];
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      return list.filter(function (m) { return m && (m.role === 'user' || m.role === 'ai'); });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveChatMessages(mode) {
     if (!data) return;
-    copyText('Day ' + data.day + ' 주요 표현 영작 보낼게! ', copyBtn, COPY_LABEL);
+    try {
+      const list = chatHistory[mode];
+      while (list.length > CHAT_MAX_MESSAGES) list.splice(1, 1);
+      localStorage.setItem(chatStorageKey(data.day, mode), JSON.stringify(list));
+    } catch (e) { /* 저장이 막혀 있어도 대화는 계속돼요 */ }
+  }
+
+  function ensureOpener(mode) {
+    const list = chatHistory[mode];
+    if (!list.length) {
+      list.push({ role: 'ai', kind: 'opener' });
+      saveChatMessages(mode);
+    }
+  }
+
+  function setActiveTab(mode) {
+    [tabWrite, tabAsk].forEach(function (tab) {
+      const on = tab.dataset.mode === mode;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', String(on));
+    });
+    chatInput.placeholder = mode === 'write' ? '영문장을 적어 주세요' : '궁금한 걸 적어 주세요';
+  }
+
+  function openChat(mode) {
+    if (!data) return;
+    chatMode = mode;
+    ensureOpener(mode);
+    setActiveTab(mode);
+    chatCard.hidden = false;
+    renderChatLog();
+    scrollChatToBottom(false);
+    requestAnimationFrame(function () {
+      chatCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function switchChatMode(mode) {
+    if (!data || chatMode === mode) return;
+    chatMode = mode;
+    ensureOpener(mode);
+    setActiveTab(mode);
+    renderChatLog();
+    scrollChatToBottom(false);
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function makeVocabChip(v) {
+    const btn = el('button', 'chip chip-vocab');
+    btn.type = 'button';
+    btn.dataset.fill = String(v.en || '').trim() + ' ';
+    btn.appendChild(el('span', 'chip-en', v.en));
+    if (v.ko) btn.appendChild(el('span', 'chip-ko', v.ko));
+    return btn;
+  }
+
+  function makeAskChip(q) {
+    const btn = el('button', 'chip', q);
+    btn.type = 'button';
+    btn.dataset.fill = q;
+    return btn;
+  }
+
+  function appendOpener(node, mode) {
+    if (mode === 'write') {
+      const intro = el('p', 'msg-text');
+      intro.appendChild(document.createTextNode('오늘 표현으로 3~5문장 만들어 볼까요?'));
+      intro.appendChild(document.createElement('br'));
+      intro.appendChild(document.createTextNode('편한 표현부터 한 문장씩 적어 주세요!'));
+      node.appendChild(intro);
+      const vocab = (data && data.vocab) || [];
+      if (vocab.length) {
+        const chips = el('div', 'chips');
+        vocab.forEach(function (v) { chips.appendChild(makeVocabChip(v)); });
+        node.appendChild(chips);
+      }
+    } else {
+      node.appendChild(el('p', 'msg-text', '읽다가 발음·연도(1600s 같은 것)·문법 궁금한 거 있으면 편하게 물어보세요!'));
+      const chips = el('div', 'chips');
+      ASK_CHIPS.forEach(function (q) { chips.appendChild(makeAskChip(q)); });
+      node.appendChild(chips);
+    }
+  }
+
+  function normalizeSentence(s) {
+    return String(s || '').toLowerCase().replace(/[.?!,\s]+/g, ' ').trim();
+  }
+
+  function makeUpgrade(level, en, ko) {
+    const box = el('div', 'fb-up');
+    box.appendChild(el('span', 'fb-pill', level));
+    box.appendChild(el('p', 'fb-en', en));
+    if (ko) box.appendChild(el('p', 'fb-ko', ko));
+    return box;
+  }
+
+  function makeWriteBubble(msg, userText) {
+    const reply = msg.reply || {};
+    const wrap = el('div', 'msg ai msg-feedback');
+    if (reply.reply) wrap.appendChild(el('p', 'msg-text', reply.reply));
+
+    const hasFeedback = !!(reply.corrected || reply.b1 || reply.b2 || reply.praise);
+    if (!hasFeedback) return wrap;
+
+    if (reply.praise) wrap.appendChild(el('p', 'fb-praise', reply.praise));
+
+    if (reply.corrected) {
+      const box = el('div', 'fb-box');
+      const same = userText && normalizeSentence(reply.corrected) === normalizeSentence(userText);
+      box.appendChild(el('span', 'fb-label', same ? '그대로 자연스러워요' : '교정'));
+      box.appendChild(el('p', 'fb-en', reply.corrected));
+      wrap.appendChild(box);
+    }
+
+    if (Array.isArray(reply.notes) && reply.notes.length) {
+      const ul = el('ul', 'fb-notes');
+      reply.notes.forEach(function (n) { ul.appendChild(el('li', '', n)); });
+      wrap.appendChild(ul);
+    }
+
+    if (reply.b1 || reply.b2) {
+      wrap.appendChild(el('p', 'fb-label fb-uphead', reply.target ? '한 단계 업그레이드 · ' + reply.target : '한 단계 업그레이드'));
+      if (reply.b1) wrap.appendChild(makeUpgrade('B1+', reply.b1, reply.b1Ko));
+      if (reply.b2) wrap.appendChild(makeUpgrade('B2', reply.b2, reply.b2Ko));
+    }
+    return wrap;
+  }
+
+  function renderChatLog() {
+    if (!chatMode) return;
+    const list = chatHistory[chatMode] || [];
+    const frag = document.createDocumentFragment();
+    let lastUser = '';
+    list.forEach(function (msg) {
+      if (msg.role === 'user') {
+        lastUser = msg.text || '';
+        frag.appendChild(el('div', 'msg user', lastUser));
+        return;
+      }
+      if (msg.kind === 'opener') {
+        const node = el('div', 'msg ai');
+        appendOpener(node, chatMode);
+        frag.appendChild(node);
+        return;
+      }
+      if (msg.kind === 'write') {
+        frag.appendChild(makeWriteBubble(msg, lastUser));
+        return;
+      }
+      if (msg.kind === 'ask') {
+        const node = el('div', 'msg ai');
+        node.appendChild(el('p', 'msg-text', (msg.reply && msg.reply.answer) || ''));
+        frag.appendChild(node);
+      }
+    });
+    chatLog.textContent = '';
+    chatLog.appendChild(frag);
+  }
+
+  function scrollChatToBottom(smooth) {
+    requestAnimationFrame(function () {
+      if (smooth && chatLog.scrollTo) chatLog.scrollTo({ top: chatLog.scrollHeight, behavior: 'smooth' });
+      else chatLog.scrollTop = chatLog.scrollHeight;
+    });
+  }
+
+  function appendTyping() {
+    const node = el('div', 'msg ai typing');
+    node.appendChild(document.createElement('i'));
+    node.appendChild(document.createElement('i'));
+    node.appendChild(document.createElement('i'));
+    chatLog.appendChild(node);
+    scrollChatToBottom(true);
+    return node;
+  }
+
+  function appendErrorBubble(text) {
+    chatLog.appendChild(el('div', 'msg ai msg-error', text));
+    scrollChatToBottom(true);
+  }
+
+  function historyContent(mode, msg) {
+    if (msg.role === 'user') return msg.text || '';
+    if (msg.kind === 'write' && msg.reply) {
+      const r = msg.reply;
+      if (r.reply && !r.corrected) return r.reply;
+      return [
+        r.target ? '표현: ' + r.target : '',
+        r.corrected ? '교정: ' + r.corrected : '',
+        r.b1 ? 'B1+: ' + r.b1 : '',
+        r.b2 ? 'B2: ' + r.b2 : ''
+      ].filter(Boolean).join(' / ');
+    }
+    if (msg.kind === 'ask' && msg.reply) return msg.reply.answer || '';
+    return '';
+  }
+
+  function buildHistory(mode, list) {
+    return list
+      .filter(function (m) { return m.kind !== 'opener'; })
+      .slice(-CHAT_MAX_HISTORY)
+      .map(function (m) {
+        return { role: m.role === 'user' ? 'user' : 'assistant', content: historyContent(mode, m) };
+      })
+      .filter(function (h) { return h.content; });
+  }
+
+  async function callTutor(mode, message, history) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, CHAT_TIMEOUT_MS);
+    try {
+      const res = await fetch(TUTOR_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          mode: mode,
+          day: data.day,
+          date: data.date,
+          title: data.title,
+          level: data.level,
+          category: data.category,
+          paragraphs: data.paragraphs || [],
+          translation: data.translation || [],
+          vocab: data.vocab || [],
+          message: message,
+          history: history
+        }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const body = await res.json().catch(function () { return null; });
+      if (!res.ok || !body || body.ok === false) {
+        throw new Error((body && body.error) || ('AI 연결 오류 ' + res.status));
+      }
+      return body;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function updateSendButton() {
+    chatSend.disabled = chatSending || !chatInput.value.trim();
+  }
+
+  function autoGrowInput() {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+  }
+
+  async function sendChatMessage(raw) {
+    if (!data || !chatMode || chatSending) return;
+    const mode = chatMode;
+    const text = String(raw || '').trim().slice(0, 600);
+    if (!text) return;
+
+    const list = chatHistory[mode];
+    const history = buildHistory(mode, list);
+
+    chatSending = true;
+    chatInput.value = '';
+    autoGrowInput();
+    updateSendButton();
+
+    list.push({ role: 'user', text: text });
+    saveChatMessages(mode);
+    renderChatLog();
+    scrollChatToBottom(true);
+
+    const typing = appendTyping();
+
+    try {
+      const body = await callTutor(mode, text, history);
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      list.push({ role: 'ai', kind: mode === 'write' ? 'write' : 'ask', reply: body.reply || {} });
+      saveChatMessages(mode);
+      renderChatLog();
+      scrollChatToBottom(true);
+    } catch (err) {
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+      const last = list[list.length - 1];
+      if (last && last.role === 'user' && last.text === text) list.pop();
+      saveChatMessages(mode);
+      if (chatMode === mode) {
+        renderChatLog();
+        let errText = '답장을 받지 못했어요. 잠시 뒤 다시 보내 주세요.';
+        if (err && err.name === 'AbortError') errText = '답장이 너무 늦어요. 잠시 뒤 다시 보내 주세요.';
+        else if (err && err.message && !/Failed to fetch|NetworkError|Load failed/i.test(err.message)) errText = err.message;
+        appendErrorBubble(errText);
+        if (!chatInput.value.trim()) {
+          chatInput.value = text;
+          autoGrowInput();
+        }
+      }
+    } finally {
+      chatSending = false;
+      updateSendButton();
+    }
+  }
+
+  copyBtn.addEventListener('click', function () { openChat('write'); });
+  askBtn.addEventListener('click', function () { openChat('ask'); });
+  tabWrite.addEventListener('click', function () { switchChatMode('write'); });
+  tabAsk.addEventListener('click', function () { switchChatMode('ask'); });
+  chatClose.addEventListener('click', function () {
+    chatCard.hidden = true;
+    chatMode = null;
   });
 
-  askBtn.addEventListener('click', function () {
-    if (!data) return;
-    copyText('Day ' + data.day + ' 독해에서 궁금한 게 있어! ', askBtn, ASK_LABEL);
+  chatLog.addEventListener('click', function (e) {
+    const chip = e.target && e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    const fill = chip.dataset.fill || '';
+    if (!fill) return;
+    chatInput.value = chatInput.value.trim() ? chatInput.value.replace(/\s+$/, '') + ' ' + fill : fill;
+    autoGrowInput();
+    updateSendButton();
+    chatInput.focus();
+  });
+
+  chatInput.addEventListener('input', function () {
+    autoGrowInput();
+    updateSendButton();
+  });
+
+  chatInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      sendChatMessage(chatInput.value);
+    }
+  });
+
+  chatForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    sendChatMessage(chatInput.value);
   });
 
   retryBtn.addEventListener('click', load);
