@@ -1170,9 +1170,19 @@
   function appendOpener(node, mode) {
     if (mode === 'write') {
       const intro = el('p', 'msg-text');
-      intro.appendChild(document.createTextNode('오늘 표현으로 3~5문장 만들어 볼까요?'));
-      intro.appendChild(document.createElement('br'));
-      intro.appendChild(document.createTextNode('편한 표현부터 한 문장씩 적어 주세요!'));
+      const vocab = (data && Array.isArray(data.vocab)) ? data.vocab : [];
+      if (vocab.length > 0) {
+        const first = vocab[0];
+        intro.appendChild(document.createTextNode('1/' + vocab.length + ' · ' + first.en + (first.ko ? ' (' + first.ko + ')' : '')));
+        if (first.exampleKo) {
+          intro.appendChild(document.createElement('br'));
+          intro.appendChild(document.createTextNode('→ "' + first.exampleKo + '"'));
+        }
+        intro.appendChild(document.createElement('br'));
+        intro.appendChild(document.createTextNode('이 표현으로 한 문장 써 보세요!'));
+      } else {
+        intro.appendChild(document.createTextNode('오늘 표현으로 한 문장씩 적어 주세요!'));
+      }
       node.appendChild(intro);
     } else {
       node.appendChild(el('p', 'msg-text', '읽다가 발음·연도(1600s 같은 것)·문법 궁금한 거 있으면 편하게 물어보세요!'));
@@ -1375,6 +1385,30 @@
       const body = await callTutor(mode, text, history);
       if (typing.parentNode) typing.parentNode.removeChild(typing);
       list.push({ role: 'ai', kind: mode === 'write' ? 'write' : 'ask', reply: body.reply || {} });
+
+      // Auto-advance to the next expression after each English writing attempt
+      if (mode === 'write' && data && Array.isArray(data.vocab) && data.vocab.length > 0) {
+        const isAttempt = /[a-zA-Z]{2,}/.test(text) && !/\?\s*$/.test(text);
+        if (isAttempt) {
+          const attempts = list.filter(function (m) {
+            return m.role === 'user' && /[a-zA-Z]{2,}/.test(m.text || '') && !/\?\s*$/.test(m.text || '');
+          }).length;
+          if (attempts < data.vocab.length) {
+            const next = data.vocab[attempts];
+            const cue = '다음 (' + (attempts + 1) + '/' + data.vocab.length + ') · ' + next.en +
+              (next.ko ? ' (' + next.ko + ')' : '') +
+              (next.exampleKo ? '\n→ "' + next.exampleKo + '"' : '');
+            list.push({ role: 'ai', kind: 'ask', reply: { answer: cue } });
+          } else if (attempts === data.vocab.length) {
+            list.push({
+              role: 'ai',
+              kind: 'ask',
+              reply: { answer: '🎉 오늘 ' + data.vocab.length + '개 표현 모두 끝! 고생하셨어요. 궁금한 거나 자유 영작도 편하게 적어 주세요!' }
+            });
+          }
+        }
+      }
+
       saveChatMessages(mode);
       renderChatLog();
       scrollChatToBottom(true);
