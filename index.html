@@ -1393,7 +1393,35 @@
       return;
     }
 
-    const history = buildHistory(mode, list);
+    // Detect whether user is asking a question/phrase meaning vs actually writing a sentence
+    let effectiveMode = mode;
+    let isAttempt = false;
+    if (mode === 'write') {
+      const hasKorean = /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(text);
+      const endsWithQ = /\?\s*$/.test(text);
+      const engWords = (text.match(/[A-Za-z']+/g) || []).length;
+      const shownNextNow = list.filter(function (m) {
+        return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
+      }).length;
+      const currentVocab = (data && Array.isArray(data.vocab) && data.vocab[shownNextNow]) ? data.vocab[shownNextNow] : null;
+      const usesCurrentTarget = currentVocab && currentVocab.en
+        ? text.toLowerCase().indexOf(currentVocab.en.split(/\s+/)[0].toLowerCase()) !== -1
+        : false;
+      const isShortPhraseLookup = !usesCurrentTarget && engWords > 0 && engWords <= 3 && !/[.!]\s*$/.test(text);
+
+      if (hasKorean || endsWithQ || isShortPhraseLookup) {
+        effectiveMode = 'ask';
+        isAttempt = false;
+      } else if (engWords >= 4 || usesCurrentTarget) {
+        effectiveMode = 'write';
+        isAttempt = true;
+      } else {
+        effectiveMode = 'ask';
+        isAttempt = false;
+      }
+    }
+
+    const history = buildHistory(effectiveMode, list);
 
     chatSending = true;
     chatInput.value = '';
@@ -1408,30 +1436,27 @@
     const typing = appendTyping();
 
     try {
-      const body = await callTutor(mode, text, history);
+      const body = await callTutor(effectiveMode, text, history);
       if (typing.parentNode) typing.parentNode.removeChild(typing);
-      list.push({ role: 'ai', kind: mode === 'write' ? 'write' : 'ask', reply: body.reply || {} });
+      list.push({ role: 'ai', kind: effectiveMode === 'write' ? 'write' : 'ask', reply: body.reply || {} });
 
-      // Auto-advance to the next expression after each English writing attempt
-      if (mode === 'write' && data && Array.isArray(data.vocab) && data.vocab.length > 0) {
-        const isAttempt = /[a-zA-Z]{2,}/.test(text) && !/\?\s*$/.test(text);
-        if (isAttempt) {
-          const shownNext = list.filter(function (m) {
-            return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
-          }).length;
-          const idx = shownNext + 1;
-          if (idx < data.vocab.length) {
-            const next = data.vocab[idx];
-            const cue = '다음 (' + (idx + 1) + '/' + data.vocab.length + ') · ' + next.en +
-              (next.ko ? ' (' + next.ko + ')' : '');
-            list.push({ role: 'ai', kind: 'ask', reply: { answer: cue } });
-          } else if (idx === data.vocab.length) {
-            list.push({
-              role: 'ai',
-              kind: 'ask',
-              reply: { answer: '🎉 오늘 ' + data.vocab.length + '개 표현 모두 끝! 고생하셨어요. 궁금한 거나 자유 영작도 편하게 적어 주세요!' }
-            });
-          }
+      // Auto-advance ONLY after a genuine English sentence attempt (not questions or short phrase lookups)
+      if (mode === 'write' && isAttempt && data && Array.isArray(data.vocab) && data.vocab.length > 0) {
+        const shownNext = list.filter(function (m) {
+          return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
+        }).length;
+        const idx = shownNext + 1;
+        if (idx < data.vocab.length) {
+          const next = data.vocab[idx];
+          const cue = '다음 (' + (idx + 1) + '/' + data.vocab.length + ') · ' + next.en +
+            (next.ko ? ' (' + next.ko + ')' : '');
+          list.push({ role: 'ai', kind: 'ask', reply: { answer: cue } });
+        } else if (idx === data.vocab.length) {
+          list.push({
+            role: 'ai',
+            kind: 'ask',
+            reply: { answer: '🎉 오늘 ' + data.vocab.length + '개 표현 모두 끝! 고생하셨어요. 궁금한 거나 자유 영작도 편하게 적어 주세요!' }
+          });
         }
       }
 
