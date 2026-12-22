@@ -19,23 +19,33 @@
   "vocab": [
     {
       "en": "focus on",
-      "ko": "~에 집중하다 (전치사 on과 세트)"
+      "ko": "~에 집중하다 (전치사 on과 세트)",
+      "example": "Coffee helped people stay awake and focus on their work.",
+      "exampleKo": "커피는 사람들이 깨어 있어 일에 집중하도록 도왔어요."
     },
     {
       "en": "for a cup of ~",
-      "ko": "~ 한 잔 값으로 (가격 앞 전치사 for)"
+      "ko": "~ 한 잔 값으로 (가격 앞 전치사 for)",
+      "example": "Anyone could pay just one penny for a cup of coffee.",
+      "exampleKo": "누구나 단 1페니로 커피 한 잔을 마실 수 있었어요."
     },
     {
       "en": "share A with B",
-      "ko": "A를 B와 나누다 (with 함께 쓰기)"
+      "ko": "A를 B와 나누다 (with 함께 쓰기)",
+      "example": "They sat together and shared ideas with strangers.",
+      "exampleKo": "그들은 함께 앉아 처음 보는 사람들과 아이디어를 나눴어요."
     },
     {
       "en": "turn into",
-      "ko": "~로 변하다·이어지다 (과거형 turned)"
+      "ko": "~로 변하다·이어지다 (과거형 turned)",
+      "example": "Many famous conversations turned into real projects.",
+      "exampleKo": "많은 유명한 대화들이 실제 프로젝트로 이어졌어요."
     },
     {
       "en": "come up with",
-      "ko": "(아이디어를) 떠올리다 (과거형 came)"
+      "ko": "(아이디어를) 떠올리다 (과거형 came)",
+      "example": "Some people came up with new inventions at cafes.",
+      "exampleKo": "어떤 사람들은 카페에서 새로운 발명품을 떠올렸어요."
     }
   ]
 }

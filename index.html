@@ -670,6 +670,26 @@
     color: var(--quiet);
     text-align: center;
   }
+  .insta-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .insta-tab {
+    flex: 1;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .insta-tab.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
   .insta-actions {
     display: flex;
     gap: 8px;
@@ -823,7 +843,7 @@
     <section class="card">
       <h3 class="sec-title" id="vocabTitle">핵심 단어 &amp; 표현</h3>
       <div class="vocab-list" id="vocabList"></div>
-      <button type="button" class="insta-btn" id="instaBtn">인스타 카드 만들기 (4:5)</button>
+      <button type="button" class="insta-btn" id="instaBtn">인스타 카드 2장 만들기 (4:5)</button>
     </section>
 
     <section class="card chat-card" id="chatCard" aria-label="영작하기">
@@ -848,10 +868,14 @@
       <h3 class="insta-sheet-title">@lookmal_english 카드 (1080×1350)</h3>
       <button type="button" class="insta-close" id="instaClose" aria-label="닫기">×</button>
     </div>
+    <div class="insta-tabs" role="tablist">
+      <button type="button" class="insta-tab active" id="instaTab1" role="tab" aria-selected="true">1장 (1~2번)</button>
+      <button type="button" class="insta-tab" id="instaTab2" role="tab" aria-selected="false">2장 (3~5번)</button>
+    </div>
     <img class="insta-preview" id="instaPreview" alt="인스타그램 카드 미리보기">
     <p class="insta-hint">저장 버튼이 안 열리면 이미지를 길게 눌러 저장하세요</p>
     <div class="insta-actions">
-      <a class="insta-save" id="instaSave" download="lookmal-english.png">이미지 저장</a>
+      <a class="insta-save" id="instaSave" download="lookmal-english-1.png">이 장 저장</a>
     </div>
   </div>
 </div>
@@ -1396,52 +1420,11 @@
   const instaClose = document.getElementById('instaClose');
   const instaPreview = document.getElementById('instaPreview');
   const instaSave = document.getElementById('instaSave');
+  const instaTab1 = document.getElementById('instaTab1');
+  const instaTab2 = document.getElementById('instaTab2');
+  let instaSlides = [];
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function wrapLines(ctx, text, maxWidth, maxLines) {
-    const words = String(text || '').split(/\s+/);
-    const lines = [];
-    let cur = '';
-    for (let i = 0; i < words.length; i++) {
-      const test = cur ? cur + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxWidth && cur) {
-        lines.push(cur);
-        cur = words[i];
-        if (maxLines && lines.length >= maxLines - 1) {
-          break;
-        }
-      } else {
-        cur = test;
-      }
-    }
-    if (cur) lines.push(cur);
-    return lines;
-  }
-
-  function loadZebraImg() {
-    return new Promise(function (resolve) {
-      const img = new Image();
-      img.onload = function () { resolve(img); };
-      img.onerror = function () { resolve(null); };
-      img.src = 'zebra.png';
-    });
-  }
-
-  async function renderInstaCard() {
-    if (!data) return;
-    if (document.fonts && document.fonts.ready) {
-      try { await document.fonts.ready; } catch (e) {}
-    }
-    const zebra = await loadZebraImg();
+  function drawInstaSlide(zebra, slideIdx, items, startNum) {
     const W = 1080, H = 1350;
     const canvas = document.createElement('canvas');
     canvas.width = W;
@@ -1454,106 +1437,160 @@
 
     // Sunny yellow top band
     ctx.fillStyle = '#FBD900';
-    ctx.fillRect(0, 0, W, 310);
+    ctx.fillRect(0, 0, W, 248);
 
     // Zebra circular avatar
     if (zebra) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(134, 155, 64, 0, Math.PI * 2);
+      ctx.arc(124, 124, 56, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(zebra, 70, 91, 128, 128);
+      ctx.drawImage(zebra, 68, 68, 112, 112);
       ctx.restore();
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(134, 155, 64, 0, Math.PI * 2);
+      ctx.arc(124, 124, 56, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Header brand text
     ctx.fillStyle = '#1F1C14';
-    ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('룩말영어', 226, 152);
+    ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('룩말영어', 206, 120);
     ctx.fillStyle = 'rgba(31,28,20,0.75)';
-    ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('DAY ' + (data.day || 1) + ' · 오늘의 핵심 표현', 226, 200);
+    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('DAY ' + (data.day || 1) + ' · 오늘의 표현 + 예문', 206, 162);
 
-    // Day pill top-right
-    const pillText = 'DAY ' + (data.day || 1);
-    ctx.font = '800 32px -apple-system, BlinkMacSystemFont, sans-serif';
-    const pw = ctx.measureText(pillText).width + 52;
-    roundRect(ctx, W - 72 - pw, 120, pw, 64, 32);
+    // Slide pill top-right (1/2 or 2/2)
+    const pillText = (slideIdx + 1) + ' / 2';
+    ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
+    const pw = ctx.measureText(pillText).width + 48;
+    roundRect(ctx, W - 64 - pw, 92, pw, 60, 30);
     ctx.fillStyle = '#1F1C14';
     ctx.fill();
     ctx.fillStyle = '#FBD900';
-    ctx.fillText(pillText, W - 72 - pw + 26, 163);
+    ctx.fillText(pillText, W - 64 - pw + 24, 132);
 
-    // Main title inside cream area
-    ctx.fillStyle = '#1F1C14';
-    ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    const titleLines = wrapLines(ctx, data.title || '', W - 144, 2);
-    let ty = 398;
-    titleLines.forEach(function (ln) {
-      ctx.fillText(ln, 72, ty);
-      ty += 66;
-    });
+    // Story title on slide 1, subtle continuity header on slide 2
+    let cardTop = 286;
+    if (slideIdx === 0) {
+      ctx.fillStyle = '#1F1C14';
+      ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      const titleLines = wrapLines(ctx, data.title || '', W - 128, 2);
+      let ty = 326;
+      titleLines.forEach(function (ln) {
+        ctx.fillText(ln, 64, ty);
+        ty += 56;
+      });
+      cardTop = ty + 18;
+    }
 
-    // White rounded card with key expressions
-    const cardTop = ty + 20;
-    const cardH = H - cardTop - 128;
-    roundRect(ctx, 64, cardTop, W - 128, cardH, 36);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
+    // White rounded cards — one clean card per expression (2 on slide 1, 3 on slide 2)
+    const availH = H - cardTop - 118;
+    const gap = 24;
+    const eachH = Math.floor((availH - gap * (items.length - 1)) / Math.max(items.length, 1));
+    const isTwo = items.length <= 2;
 
-    const vocab = (data.vocab || []).slice(0, 5);
-    const padX = 112;
-    const innerH = cardH - 80;
-    const rowH = Math.floor(innerH / Math.max(vocab.length, 1));
-    vocab.forEach(function (v, idx) {
-      const yBase = cardTop + 48 + idx * rowH;
+    items.forEach(function (v, idx) {
+      const cy = cardTop + idx * (eachH + gap);
+      roundRect(ctx, 64, cy, W - 128, eachH, 32);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+
+      const px = 104;
+      const num = startNum + idx;
+
       // Number badge
-      roundRect(ctx, padX, yBase + 6, 48, 48, 16);
+      roundRect(ctx, px, cy + 32, 48, 48, 16);
       ctx.fillStyle = '#FBD900';
       ctx.fill();
       ctx.fillStyle = '#1F1C14';
       ctx.font = '800 28px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(String(idx + 1), padX + 16, yBase + 40);
+      ctx.fillText(String(num), px + 16, cy + 66);
 
-      // Expression English
+      // Expression English + meaning
       ctx.fillStyle = '#1F1C14';
-      ctx.font = '800 40px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(String(v.en || ''), padX + 68, yBase + 42);
+      ctx.font = (isTwo ? '800 44px' : '800 38px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(String(v.en || ''), px + 68, cy + 64);
 
-      // Meaning Korean
       ctx.fillStyle = '#6E654E';
-      ctx.font = '500 30px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-      ctx.fillText(String(v.ko || ''), padX + 68, yBase + 86);
+      ctx.font = (isTwo ? '600 30px' : '600 26px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      ctx.fillText(String(v.ko || ''), px + 68, cy + (isTwo ? 110 : 102));
 
-      // Subtle divider
-      if (idx < vocab.length - 1) {
-        ctx.fillStyle = '#F2E8BC';
-        ctx.fillRect(padX, yBase + rowH - 14, W - 224, 2);
+      // Example sentence box
+      if (v.example) {
+        const bx = px;
+        const by = cy + (isTwo ? 148 : 126);
+        const bw = W - 208;
+        const bh = Math.max(96, eachH - (by - cy) - 28);
+        roundRect(ctx, bx, by, bw, bh, 20);
+        ctx.fillStyle = '#FFF9E0';
+        ctx.fill();
+
+        ctx.fillStyle = '#1F1C14';
+        ctx.font = (isTwo ? '700 32px' : '700 28px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+        const exLines = wrapLines(ctx, String(v.example), bw - 48, 2);
+        let ey = by + (isTwo ? 54 : 44);
+        exLines.forEach(function (ln) {
+          ctx.fillText(ln, bx + 24, ey);
+          ey += isTwo ? 44 : 36;
+        });
+
+        if (v.exampleKo) {
+          ctx.fillStyle = '#6E654E';
+          ctx.font = (isTwo ? '500 26px' : '500 23px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          const koLines = wrapLines(ctx, String(v.exampleKo), bw - 48, 2);
+          let ky = ey + (isTwo ? 10 : 6);
+          koLines.forEach(function (ln) {
+            ctx.fillText(ln, bx + 24, ky);
+            ky += isTwo ? 36 : 30;
+          });
+        }
       }
     });
 
     // Footer handle
     ctx.fillStyle = '#1F1C14';
-    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('@lookmal_english', 72, H - 56);
+    ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('@lookmal_english', 64, H - 48);
     ctx.fillStyle = '#6E654E';
-    ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.font = '500 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
     const footR = '하루 한 페이지 · 룩말영어';
-    ctx.fillText(footR, W - 72 - ctx.measureText(footR).width, H - 56);
+    ctx.fillText(footR, W - 64 - ctx.measureText(footR).width, H - 48);
 
-    const dataUrl = canvas.toDataURL('image/png');
-    instaPreview.src = dataUrl;
-    instaSave.href = dataUrl;
-    instaSave.download = 'lookmal-english-day' + (data.day || 1) + '.png';
+    return canvas.toDataURL('image/png');
+  }
+
+  function showInstaSlide(idx) {
+    if (!instaSlides[idx]) return;
+    instaTab1.classList.toggle('active', idx === 0);
+    instaTab1.setAttribute('aria-selected', String(idx === 0));
+    instaTab2.classList.toggle('active', idx === 1);
+    instaTab2.setAttribute('aria-selected', String(idx === 1));
+    instaPreview.src = instaSlides[idx];
+    instaSave.href = instaSlides[idx];
+    instaSave.download = 'lookmal-english-day' + (data.day || 1) + '-' + (idx + 1) + '.png';
+  }
+
+  async function renderInstaCard() {
+    if (!data) return;
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (e) {}
+    }
+    const zebra = await loadZebraImg();
+    const vocab = (data.vocab || []).slice(0, 5);
+    instaSlides = [
+      drawInstaSlide(zebra, 0, vocab.slice(0, 2), 1),
+      drawInstaSlide(zebra, 1, vocab.slice(2, 5), 3)
+    ];
+    showInstaSlide(0);
     instaModal.hidden = false;
   }
 
+  instaTab1.addEventListener('click', function () { showInstaSlide(0); });
+  instaTab2.addEventListener('click', function () { showInstaSlide(1); });
   instaBtn.addEventListener('click', renderInstaCard);
   instaClose.addEventListener('click', function () { instaModal.hidden = true; });
   instaModal.addEventListener('click', function (e) {
