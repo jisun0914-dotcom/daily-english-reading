@@ -691,18 +691,12 @@
       <div class="vocab-list" id="vocabList"></div>
     </section>
 
-    <section class="card">
-      <button type="button" class="cta" id="copyBtn">영작하기</button>
-      <button type="button" class="cta-sub" id="askBtn">궁금한 거 물어보기</button>
-    </section>
-
-    <section class="card chat-card" id="chatCard" aria-label="AI 대화창" hidden>
+    <section class="card chat-card" id="chatCard" aria-label="AI 대화창">
       <div class="chat-top">
         <div class="chat-tabs" role="tablist" aria-label="대화 주제">
-          <button type="button" class="chat-tab" id="tabWrite" role="tab" aria-selected="false" aria-controls="chatLog" data-mode="write">영작하기</button>
+          <button type="button" class="chat-tab" id="tabWrite" role="tab" aria-selected="true" aria-controls="chatLog" data-mode="write">영작하기</button>
           <button type="button" class="chat-tab" id="tabAsk" role="tab" aria-selected="false" aria-controls="chatLog" data-mode="ask">궁금한 거 물어보기</button>
         </div>
-        <button type="button" class="chat-close" id="chatClose" aria-label="대화창 닫기">✕</button>
       </div>
       <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
       <form class="chat-form" id="chatForm" autocomplete="off">
@@ -733,14 +727,11 @@
   const errorCard = document.getElementById('errorCard');
   const content = document.getElementById('content');
   const retryBtn = document.getElementById('retryBtn');
-  const copyBtn = document.getElementById('copyBtn');
-  const askBtn = document.getElementById('askBtn');
   const chatCard = document.getElementById('chatCard');
   const chatLog = document.getElementById('chatLog');
   const chatForm = document.getElementById('chatForm');
   const chatInput = document.getElementById('chatInput');
   const chatSend = document.getElementById('chatSend');
-  const chatClose = document.getElementById('chatClose');
   const tabWrite = document.getElementById('tabWrite');
   const tabAsk = document.getElementById('tabAsk');
 
@@ -849,16 +840,15 @@
     setPlaying(false);
     updateUI();
 
-    copyBtn.textContent = '영작하기';
-    askBtn.textContent = '궁금한 거 물어보기';
-
-    chatMode = null;
     chatHistory = {
       write: loadChatMessages(d.day, 'write'),
       ask: loadChatMessages(d.day, 'ask')
     };
-    chatCard.hidden = true;
-    chatLog.textContent = '';
+    chatMode = 'write';
+    ensureOpener('write');
+    setActiveTab('write');
+    chatCard.hidden = false;
+    renderChatLog();
     chatInput.value = '';
     autoGrowInput();
     updateSendButton();
@@ -1248,14 +1238,8 @@
     }
   }
 
-  copyBtn.addEventListener('click', function () { openChat('write'); });
-  askBtn.addEventListener('click', function () { openChat('ask'); });
   tabWrite.addEventListener('click', function () { switchChatMode('write'); });
   tabAsk.addEventListener('click', function () { switchChatMode('ask'); });
-  chatClose.addEventListener('click', function () {
-    chatCard.hidden = true;
-    chatMode = null;
-  });
 
   chatLog.addEventListener('click', function (e) {
     const chip = e.target && e.target.closest ? e.target.closest('.chip') : null;
