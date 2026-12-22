@@ -843,7 +843,11 @@
     <section class="card">
       <h3 class="sec-title" id="vocabTitle">핵심 단어 &amp; 표현</h3>
       <div class="vocab-list" id="vocabList"></div>
-      <button type="button" class="insta-btn" id="instaBtn">인스타 카드 2장 만들기 (4:5)</button>
+      <button type="button" class="insta-btn" id="instaBtn" hidden>인스타 카드 2장 만들기 (4:5)</button>
+    </section>
+
+    <section class="card" id="ownerStats" hidden style="display:none; text-align:center; padding:12px 16px; font-size:13px; color:var(--quiet);">
+      <strong style="color:var(--text);">방문자</strong> · 오늘 <span id="statToday">-</span>명 · 누적 <span id="statTotal">-</span>명 <span style="opacity:.75;">(내 방문 제외)</span>
     </section>
 
     <section class="card chat-card" id="chatCard" aria-label="영작하기">
@@ -1666,6 +1670,52 @@
   });
 
   retryBtn.addEventListener('click', load);
+
+  // Owner-only features (visible ONLY inside the Android app WebView where LookmalNative is injected)
+  const isOwnerApp = Boolean(window.LookmalNative);
+  if (isOwnerApp) {
+    instaBtn.hidden = false;
+  }
+
+  (function trackAndShowVisitors() {
+    const NS = 'lookmal-english-github-io';
+    const BASE = 'https://abacus.jasoncameron.dev';
+    const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+    const ymd = kstNow.toISOString().slice(0, 10).replace(/-/g, '');
+    const dayKey = 'visitors-' + ymd;
+    const totalKey = 'visitors-total';
+
+    if (isOwnerApp) {
+      const statsEl = document.getElementById('ownerStats');
+      const todayEl = document.getElementById('statToday');
+      const totalEl = document.getElementById('statTotal');
+      if (statsEl) {
+        statsEl.hidden = false;
+        statsEl.style.display = 'block';
+        Promise.all([
+          fetch(BASE + '/get/' + NS + '/' + dayKey).then(function (r) { return r.json(); }).catch(function () { return { value: 0 }; }),
+          fetch(BASE + '/get/' + NS + '/' + totalKey).then(function (r) { return r.json(); }).catch(function () { return { value: 0 }; })
+        ]).then(function (res) {
+          if (todayEl) todayEl.textContent = String((res[0] && res[0].value) || 0);
+          if (totalEl) totalEl.textContent = String((res[1] && res[1].value) || 0);
+        });
+      }
+      return;
+    }
+
+    // Public web visitor: count once per browser per day (and once total per browser)
+    try {
+      const lsDay = 'lookmal_seen_' + ymd;
+      if (!localStorage.getItem(lsDay)) {
+        localStorage.setItem(lsDay, '1');
+        fetch(BASE + '/hit/' + NS + '/' + dayKey).catch(function () {});
+      }
+      if (!localStorage.getItem('lookmal_seen_total')) {
+        localStorage.setItem('lookmal_seen_total', '1');
+        fetch(BASE + '/hit/' + NS + '/' + totalKey).catch(function () {});
+      }
+    } catch (e) {}
+  })();
 
   load();
 </script>
