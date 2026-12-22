@@ -1631,6 +1631,21 @@
   instaTab1.addEventListener('click', function () { showInstaSlide(0); });
   instaTab2.addEventListener('click', function () { showInstaSlide(1); });
   instaBtn.addEventListener('click', renderInstaCard);
+  instaSave.addEventListener('click', function (e) {
+    if (window.LookmalNative && typeof window.LookmalNative.saveImage === 'function') {
+      e.preventDefault();
+      const idx = instaTab2.classList.contains('active') ? 1 : 0;
+      const dataUrl = instaSlides[idx];
+      const fname = instaSave.download || ('lookmal-english-day' + (data && data.day ? data.day : 1) + '-' + (idx + 1) + '.png');
+      if (dataUrl) {
+        try {
+          window.LookmalNative.saveImage(dataUrl, fname);
+        } catch (err) {
+          alert('저장 중 오류가 났어요: ' + (err && err.message ? err.message : err));
+        }
+      }
+    }
+  });
   instaClose.addEventListener('click', function () { instaModal.hidden = true; });
   instaModal.addEventListener('click', function (e) {
     if (e.target === instaModal) instaModal.hidden = true;
