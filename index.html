@@ -1174,12 +1174,8 @@
       if (vocab.length > 0) {
         const first = vocab[0];
         intro.appendChild(document.createTextNode('1/' + vocab.length + ' · ' + first.en + (first.ko ? ' (' + first.ko + ')' : '')));
-        if (first.exampleKo) {
-          intro.appendChild(document.createElement('br'));
-          intro.appendChild(document.createTextNode('→ "' + first.exampleKo + '"'));
-        }
         intro.appendChild(document.createElement('br'));
-        intro.appendChild(document.createTextNode('이 표현으로 한 문장 써 보세요!'));
+        intro.appendChild(document.createTextNode('이 표현으로 나만의 한 문장 써 보세요!'));
       } else {
         intro.appendChild(document.createTextNode('오늘 표현으로 한 문장씩 적어 주세요!'));
       }
@@ -1396,8 +1392,7 @@
           if (attempts < data.vocab.length) {
             const next = data.vocab[attempts];
             const cue = '다음 (' + (attempts + 1) + '/' + data.vocab.length + ') · ' + next.en +
-              (next.ko ? ' (' + next.ko + ')' : '') +
-              (next.exampleKo ? '\n→ "' + next.exampleKo + '"' : '');
+              (next.ko ? ' (' + next.ko + ')' : '');
             list.push({ role: 'ai', kind: 'ask', reply: { answer: cue } });
           } else if (attempts === data.vocab.length) {
             list.push({
