@@ -1558,8 +1558,8 @@
       ctx.font = (isTwo ? '600 30px' : '600 26px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
       ctx.fillText(String(v.ko || ''), px + 68, cy + (isTwo ? 110 : 102));
 
-      // Example sentence box
-      if (v.example) {
+      // Example box: Korean FIRST (for active recall), English passage sentence BELOW
+      if (v.example || v.exampleKo) {
         const bx = px;
         const by = cy + (isTwo ? 148 : 126);
         const bw = W - 208;
@@ -1568,23 +1568,25 @@
         ctx.fillStyle = '#FFF9E0';
         ctx.fill();
 
-        ctx.fillStyle = '#1F1C14';
-        ctx.font = (isTwo ? '700 32px' : '700 28px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
-        const exLines = wrapLines(ctx, String(v.example), bw - 48, 2);
         let ey = by + (isTwo ? 54 : 44);
-        exLines.forEach(function (ln) {
-          ctx.fillText(ln, bx + 24, ey);
-          ey += isTwo ? 44 : 36;
-        });
-
         if (v.exampleKo) {
-          ctx.fillStyle = '#6E654E';
-          ctx.font = (isTwo ? '500 26px' : '500 23px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          ctx.fillStyle = '#1F1C14';
+          ctx.font = (isTwo ? '700 30px' : '700 26px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
           const koLines = wrapLines(ctx, String(v.exampleKo), bw - 48, 2);
-          let ky = ey + (isTwo ? 10 : 6);
           koLines.forEach(function (ln) {
-            ctx.fillText(ln, bx + 24, ky);
-            ky += isTwo ? 36 : 30;
+            ctx.fillText(ln, bx + 24, ey);
+            ey += isTwo ? 42 : 34;
+          });
+        }
+
+        if (v.example) {
+          ctx.fillStyle = '#5A523E';
+          ctx.font = (isTwo ? '600 28px' : '600 24px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+          const exLines = wrapLines(ctx, String(v.example), bw - 48, 2);
+          let xy = ey + (isTwo ? 10 : 6);
+          exLines.forEach(function (ln) {
+            ctx.fillText(ln, bx + 24, xy);
+            xy += isTwo ? 38 : 31;
           });
         }
       }
