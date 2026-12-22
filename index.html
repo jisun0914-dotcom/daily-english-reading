@@ -261,6 +261,22 @@
     color: #C93B2B;
     font-weight: 700;
   }
+  @keyframes kwFlash {
+    0%, 100% { background: transparent; }
+    25%, 70% { background: rgba(251, 217, 0, 0.55); border-radius: 4px; }
+  }
+  .passage .kw.kw-flash {
+    animation: kwFlash 1.6s ease;
+    padding: 0 2px;
+  }
+  .msg.kw-jump {
+    cursor: pointer;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .msg.kw-jump:active {
+    opacity: 0.85;
+    transform: scale(0.99);
+  }
 
   /* Expandable Korean Translation */
   .trans-wrap {
@@ -1024,12 +1040,11 @@
     return esc;
   }
 
-  function buildVocabRegex(vocabList) {
-    const patterns = [];
-    vocabList.forEach(function (v) {
+  function buildVocabPatterns(vocabList) {
+    const items = [];
+    vocabList.forEach(function (v, idx) {
       if (!v || !v.en) return;
       let raw = String(v.en).replace(/~/g, '').replace(/\s+/g, ' ').trim();
-      // Remove trailing placeholder "B" (e.g. "share A with B" -> "share A with")
       raw = raw.replace(/\s+[A-Z]$/, '').trim();
       if (!raw) return;
       const tokens = raw.split(/\s+/);
@@ -1038,22 +1053,46 @@
         if (i === 0 && /^[a-z]+$/i.test(tok) && tok.length >= 3) return verbFormsPattern(tok);
         return tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       });
-      patterns.push(parts.join('\\s+'));
+      items.push({ idx: idx, pat: parts.join('\\s+') });
     });
-    if (!patterns.length) return null;
-    patterns.sort(function (a, b) { return b.length - a.length; });
-    return new RegExp('\\b(' + patterns.join('|') + ')\\b', 'gi');
+    items.sort(function (a, b) { return b.pat.length - a.pat.length; });
+    return items;
   }
 
   function buildHighlightedParagraph(text, vocabList) {
     const p = document.createElement('p');
-    const re = buildVocabRegex(vocabList);
-    if (!re) {
+    const items = buildVocabPatterns(vocabList);
+    if (!items.length) {
       p.textContent = text;
       return p;
     }
-    p.innerHTML = escHtml(text).replace(re, '<strong class="kw">$1</strong>');
+    const re = new RegExp('\\b(' + items.map(function (it) { return it.pat; }).join('|') + ')\\b', 'gi');
+    p.innerHTML = escHtml(text).replace(re, function (match) {
+      let hitIdx = -1;
+      for (let i = 0; i < items.length; i++) {
+        if (new RegExp('^' + items[i].pat + '$', 'i').test(match)) {
+          hitIdx = items[i].idx;
+          break;
+        }
+      }
+      return hitIdx >= 0
+        ? '<strong class="kw" data-kw="' + hitIdx + '">' + match + '</strong>'
+        : '<strong class="kw">' + match + '</strong>';
+    });
     return p;
+  }
+
+  function jumpToPassageKeyword(idx) {
+    const passage = document.getElementById('passage');
+    if (!passage) return;
+    const target = passage.querySelector('.kw[data-kw="' + idx + '"]') || passage;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (target.classList && target.classList.contains('kw')) {
+      target.classList.remove('kw-flash');
+      void target.offsetWidth;
+      target.classList.add('kw-flash');
+      setTimeout(function () { target.classList.remove('kw-flash'); }, 1700);
+    }
   }
 
   function render(d) {
@@ -1261,9 +1300,11 @@
       const vocab = (data && Array.isArray(data.vocab)) ? data.vocab : [];
       if (vocab.length > 0) {
         const first = vocab[0];
-        intro.appendChild(document.createTextNode('1/' + vocab.length + ' · ' + first.en + (first.ko ? ' (' + first.ko + ')' : '')));
+        intro.appendChild(document.createTextNode('1/' + vocab.length + ' · ' + first.en + (first.ko ? ' — ' + first.ko : '')));
         intro.appendChild(document.createElement('br'));
         intro.appendChild(document.createTextNode('이 표현으로 나만의 한 문장 써 보세요!'));
+        node.classList.add('kw-jump');
+        node.dataset.kwJump = '0';
       } else {
         intro.appendChild(document.createTextNode('오늘 표현으로 한 문장씩 적어 주세요!'));
       }
@@ -1344,6 +1385,12 @@
       if (msg.kind === 'ask') {
         const node = el('div', 'msg ai');
         node.appendChild(el('p', 'msg-text', (msg.reply && msg.reply.answer) || ''));
+        const ansText = (msg.reply && msg.reply.answer) || '';
+        const mJump = ansText.match(/^다음\s*\((\d+)\/\d+\)/);
+        if (mJump) {
+          node.classList.add('kw-jump');
+          node.dataset.kwJump = String(Number(mJump[1]) - 1);
+        }
         frag.appendChild(node);
       }
     });
@@ -1466,7 +1513,7 @@
         list.push({
           role: 'ai',
           kind: 'ask',
-          reply: { answer: '다음 (' + (idx + 1) + '/' + data.vocab.length + ') · ' + next.en + (next.ko ? ' (' + next.ko + ')' : '') }
+          reply: { answer: '다음 (' + (idx + 1) + '/' + data.vocab.length + ') · ' + next.en + (next.ko ? ' — ' + next.ko : '') }
         });
       } else {
         list.push({
@@ -1542,7 +1589,7 @@
         if (idx < data.vocab.length) {
           const next = data.vocab[idx];
           const cue = '다음 (' + (idx + 1) + '/' + data.vocab.length + ') · ' + next.en +
-            (next.ko ? ' (' + next.ko + ')' : '');
+            (next.ko ? ' — ' + next.ko : '');
           list.push({ role: 'ai', kind: 'ask', reply: { answer: cue } });
         } else if (idx === data.vocab.length) {
           list.push({
@@ -1581,6 +1628,11 @@
 
 
   chatLog.addEventListener('click', function (e) {
+    const jump = e.target && e.target.closest ? e.target.closest('.kw-jump') : null;
+    if (jump && jump.dataset.kwJump !== undefined) {
+      jumpToPassageKeyword(Number(jump.dataset.kwJump));
+      return;
+    }
     const chip = e.target && e.target.closest ? e.target.closest('.chip') : null;
     if (!chip) return;
     const fill = chip.dataset.fill || '';
