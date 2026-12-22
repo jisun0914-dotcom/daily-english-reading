@@ -593,6 +593,104 @@
     30% { transform: translateY(-4px); opacity: 1; }
   }
 
+  .insta-btn {
+    margin-top: 14px;
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 120ms ease-out;
+  }
+  .insta-btn:active { transform: scale(.98); }
+
+  .insta-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgb(0 0 0 / .62);
+  }
+  .insta-modal[hidden] { display: none; }
+  .insta-sheet {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .insta-sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .insta-sheet-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .insta-close {
+    appearance: none;
+    border: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .insta-preview {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+    object-fit: contain;
+    background: #FFF9E0;
+    box-shadow: 0 2px 12px rgb(0 0 0 / .1);
+  }
+  .insta-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--quiet);
+    text-align: center;
+  }
+  .insta-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .insta-save {
+    flex: 1;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .chat-form {
     position: fixed;
     left: 0;
@@ -725,6 +823,7 @@
     <section class="card">
       <h3 class="sec-title" id="vocabTitle">핵심 단어 &amp; 표현</h3>
       <div class="vocab-list" id="vocabList"></div>
+      <button type="button" class="insta-btn" id="instaBtn">인스타 카드 만들기 (4:5)</button>
     </section>
 
     <section class="card chat-card" id="chatCard" aria-label="영작하기">
@@ -742,6 +841,20 @@
     </button>
   </div>
 </form>
+
+<div class="insta-modal" id="instaModal" hidden role="dialog" aria-modal="true" aria-label="인스타그램 카드 미리보기">
+  <div class="insta-sheet">
+    <div class="insta-sheet-top">
+      <h3 class="insta-sheet-title">@lookmal_english 카드 (1080×1350)</h3>
+      <button type="button" class="insta-close" id="instaClose" aria-label="닫기">×</button>
+    </div>
+    <img class="insta-preview" id="instaPreview" alt="인스타그램 카드 미리보기">
+    <p class="insta-hint">저장 버튼이 안 열리면 이미지를 길게 눌러 저장하세요</p>
+    <div class="insta-actions">
+      <a class="insta-save" id="instaSave" download="lookmal-english.png">이미지 저장</a>
+    </div>
+  </div>
+</div>
 
 <script>
   const TODAY_URL = 'today.json';
@@ -1275,6 +1388,176 @@
   chatInput.addEventListener('input', function () {
     autoGrowInput();
     updateSendButton();
+  });
+
+  // Instagram 4:5 (1080x1350) card generator for @lookmal_english
+  const instaBtn = document.getElementById('instaBtn');
+  const instaModal = document.getElementById('instaModal');
+  const instaClose = document.getElementById('instaClose');
+  const instaPreview = document.getElementById('instaPreview');
+  const instaSave = document.getElementById('instaSave');
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = cur ? cur + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = words[i];
+        if (maxLines && lines.length >= maxLines - 1) {
+          break;
+        }
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function loadZebraImg() {
+    return new Promise(function (resolve) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = 'zebra.png';
+    });
+  }
+
+  async function renderInstaCard() {
+    if (!data) return;
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (e) {}
+    }
+    const zebra = await loadZebraImg();
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Butter cream background
+    ctx.fillStyle = '#FFF9E0';
+    ctx.fillRect(0, 0, W, H);
+
+    // Sunny yellow top band
+    ctx.fillStyle = '#FBD900';
+    ctx.fillRect(0, 0, W, 310);
+
+    // Zebra circular avatar
+    if (zebra) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(134, 155, 64, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(zebra, 70, 91, 128, 128);
+      ctx.restore();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(134, 155, 64, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Header brand text
+    ctx.fillStyle = '#1F1C14';
+    ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('룩말영어', 226, 152);
+    ctx.fillStyle = 'rgba(31,28,20,0.75)';
+    ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('DAY ' + (data.day || 1) + ' · 오늘의 핵심 표현', 226, 200);
+
+    // Day pill top-right
+    const pillText = 'DAY ' + (data.day || 1);
+    ctx.font = '800 32px -apple-system, BlinkMacSystemFont, sans-serif';
+    const pw = ctx.measureText(pillText).width + 52;
+    roundRect(ctx, W - 72 - pw, 120, pw, 64, 32);
+    ctx.fillStyle = '#1F1C14';
+    ctx.fill();
+    ctx.fillStyle = '#FBD900';
+    ctx.fillText(pillText, W - 72 - pw + 26, 163);
+
+    // Main title inside cream area
+    ctx.fillStyle = '#1F1C14';
+    ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const titleLines = wrapLines(ctx, data.title || '', W - 144, 2);
+    let ty = 398;
+    titleLines.forEach(function (ln) {
+      ctx.fillText(ln, 72, ty);
+      ty += 66;
+    });
+
+    // White rounded card with key expressions
+    const cardTop = ty + 20;
+    const cardH = H - cardTop - 128;
+    roundRect(ctx, 64, cardTop, W - 128, cardH, 36);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    const vocab = (data.vocab || []).slice(0, 5);
+    const padX = 112;
+    const innerH = cardH - 80;
+    const rowH = Math.floor(innerH / Math.max(vocab.length, 1));
+    vocab.forEach(function (v, idx) {
+      const yBase = cardTop + 48 + idx * rowH;
+      // Number badge
+      roundRect(ctx, padX, yBase + 6, 48, 48, 16);
+      ctx.fillStyle = '#FBD900';
+      ctx.fill();
+      ctx.fillStyle = '#1F1C14';
+      ctx.font = '800 28px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(String(idx + 1), padX + 16, yBase + 40);
+
+      // Expression English
+      ctx.fillStyle = '#1F1C14';
+      ctx.font = '800 40px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(String(v.en || ''), padX + 68, yBase + 42);
+
+      // Meaning Korean
+      ctx.fillStyle = '#6E654E';
+      ctx.font = '500 30px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      ctx.fillText(String(v.ko || ''), padX + 68, yBase + 86);
+
+      // Subtle divider
+      if (idx < vocab.length - 1) {
+        ctx.fillStyle = '#F2E8BC';
+        ctx.fillRect(padX, yBase + rowH - 14, W - 224, 2);
+      }
+    });
+
+    // Footer handle
+    ctx.fillStyle = '#1F1C14';
+    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('@lookmal_english', 72, H - 56);
+    ctx.fillStyle = '#6E654E';
+    ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const footR = '하루 한 페이지 · 룩말영어';
+    ctx.fillText(footR, W - 72 - ctx.measureText(footR).width, H - 56);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    instaPreview.src = dataUrl;
+    instaSave.href = dataUrl;
+    instaSave.download = 'lookmal-english-day' + (data.day || 1) + '.png';
+    instaModal.hidden = false;
+  }
+
+  instaBtn.addEventListener('click', renderInstaCard);
+  instaClose.addEventListener('click', function () { instaModal.hidden = true; });
+  instaModal.addEventListener('click', function (e) {
+    if (e.target === instaModal) instaModal.hidden = true;
   });
 
   chatInput.addEventListener('keydown', function (e) {
