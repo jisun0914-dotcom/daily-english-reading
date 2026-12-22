@@ -691,13 +691,8 @@
       <div class="vocab-list" id="vocabList"></div>
     </section>
 
-    <section class="card chat-card" id="chatCard" aria-label="AI 대화창">
-      <div class="chat-top">
-        <div class="chat-tabs" role="tablist" aria-label="대화 주제">
-          <button type="button" class="chat-tab" id="tabWrite" role="tab" aria-selected="true" aria-controls="chatLog" data-mode="write">영작하기</button>
-          <button type="button" class="chat-tab" id="tabAsk" role="tab" aria-selected="false" aria-controls="chatLog" data-mode="ask">궁금한 거 물어보기</button>
-        </div>
-      </div>
+    <section class="card chat-card" id="chatCard" aria-label="영작하기">
+      <h3 class="sec-title">영작하기</h3>
       <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
       <form class="chat-form" id="chatForm" autocomplete="off">
         <textarea class="chat-input" id="chatInput" rows="1" maxlength="600" placeholder="문장을 적어 주세요" aria-label="메시지 입력" enterkeyhint="send"></textarea>
@@ -732,8 +727,6 @@
   const chatForm = document.getElementById('chatForm');
   const chatInput = document.getElementById('chatInput');
   const chatSend = document.getElementById('chatSend');
-  const tabWrite = document.getElementById('tabWrite');
-  const tabAsk = document.getElementById('tabAsk');
 
   const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
   const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
@@ -946,12 +939,7 @@
   }
 
   function setActiveTab(mode) {
-    [tabWrite, tabAsk].forEach(function (tab) {
-      const on = tab.dataset.mode === mode;
-      tab.classList.toggle('active', on);
-      tab.setAttribute('aria-selected', String(on));
-    });
-    chatInput.placeholder = mode === 'write' ? '영문장을 적어 주세요' : '궁금한 걸 적어 주세요';
+    chatInput.placeholder = '영문장이나 궁금한 걸 적어 주세요';
   }
 
   function openChat(mode) {
@@ -1238,8 +1226,7 @@
     }
   }
 
-  tabWrite.addEventListener('click', function () { switchChatMode('write'); });
-  tabAsk.addEventListener('click', function () { switchChatMode('ask'); });
+
 
   chatLog.addEventListener('click', function (e) {
     const chip = e.target && e.target.closest ? e.target.closest('.chip') : null;
