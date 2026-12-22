@@ -257,12 +257,18 @@
     letter-spacing: -0.005em;
   }
   .passage p:last-child { margin-bottom: 0; }
+  .passage .sent-hl {
+    background: rgba(251, 217, 0, 0.26);
+    border-radius: 4px;
+    padding: 1px 2px;
+    color: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
   .passage .kw {
     color: #C93B2B;
     font-weight: 700;
-    background: rgba(251, 217, 0, 0.30);
-    border-radius: 5px;
-    padding: 0 3px;
+    background: transparent;
   }
 
   /* Expandable Korean Translation */
@@ -1055,8 +1061,18 @@
       p.textContent = text;
       return p;
     }
-    const safe = escHtml(text);
-    p.innerHTML = safe.replace(re, '<mark class="kw">$1</mark>');
+    const parts = String(text).match(/[^.!?]+[.!?]+["”’']?|\s*[^.!?]+$/g) || [String(text)];
+    const html = parts.map(function (seg) {
+      const lead = (seg.match(/^\s*/) || [''])[0];
+      const core = seg.slice(lead.length);
+      if (!core) return escHtml(seg);
+      re.lastIndex = 0;
+      if (!re.test(core)) return escHtml(seg);
+      re.lastIndex = 0;
+      const markedCore = escHtml(core).replace(re, '<strong class="kw">$1</strong>');
+      return escHtml(lead) + '<mark class="sent-hl">' + markedCore + '</mark>';
+    }).join('');
+    p.innerHTML = html;
     return p;
   }
 
