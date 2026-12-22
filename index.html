@@ -1355,10 +1355,34 @@
   let activeTtsBtn = null;
   function speakEnglish(text, btn) {
     if (!text) return;
+    const mainAudio = document.getElementById('audio');
+    if (mainAudio && !mainAudio.paused) mainAudio.pause();
+
+    // Android app native TextToSpeech bridge (works reliably inside WebView!)
+    if (window.LookmalNative && typeof window.LookmalNative.speak === 'function') {
+      try {
+        if (activeTtsBtn === btn) {
+          if (typeof window.LookmalNative.stopSpeak === 'function') window.LookmalNative.stopSpeak();
+          if (btn) btn.classList.remove('speaking');
+          activeTtsBtn = null;
+          return;
+        }
+        if (activeTtsBtn) activeTtsBtn.classList.remove('speaking');
+        activeTtsBtn = btn;
+        if (btn) btn.classList.add('speaking');
+        window.LookmalNative.speak(String(text));
+        setTimeout(function () {
+          if (activeTtsBtn === btn) {
+            btn.classList.remove('speaking');
+            activeTtsBtn = null;
+          }
+        }, Math.min(8000, Math.max(2200, String(text).length * 75)));
+      } catch (_) {}
+      return;
+    }
+
     if (!('speechSynthesis' in window)) return;
     try {
-      const mainAudio = document.getElementById('audio');
-      if (mainAudio && !mainAudio.paused) mainAudio.pause();
       if (activeTtsBtn === btn && window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
         btn.classList.remove('speaking');
