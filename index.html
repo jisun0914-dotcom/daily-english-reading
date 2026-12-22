@@ -1396,25 +1396,30 @@
     // Detect whether user is asking a question/phrase meaning vs actually writing a sentence
     let effectiveMode = mode;
     let isAttempt = false;
+    let usesCurrentTarget = false;
     if (mode === 'write') {
-      const hasKorean = /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(text);
       const endsWithQ = /\?\s*$/.test(text);
       const engWords = (text.match(/[A-Za-z']+/g) || []).length;
+      const korWords = (text.match(/[가-힣]+/g) || []).length;
+      const hasSentencePunct = /[.!]\s*$/.test(text);
       const shownNextNow = list.filter(function (m) {
         return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
       }).length;
       const currentVocab = (data && Array.isArray(data.vocab) && data.vocab[shownNextNow]) ? data.vocab[shownNextNow] : null;
-      const usesCurrentTarget = currentVocab && currentVocab.en
+      usesCurrentTarget = currentVocab && currentVocab.en
         ? text.toLowerCase().indexOf(currentVocab.en.split(/\s+/)[0].toLowerCase()) !== -1
         : false;
-      const isShortPhraseLookup = !usesCurrentTarget && engWords > 0 && engWords <= 3 && !/[.!]\s*$/.test(text);
+      const isShortPhraseLookup = !usesCurrentTarget && engWords > 0 && engWords <= 3 && !hasSentencePunct;
+      const isMostlyKorean = korWords > engWords || (korWords > 0 && engWords <= 2);
 
-      if (hasKorean || endsWithQ || isShortPhraseLookup) {
+      if (endsWithQ || isShortPhraseLookup || isMostlyKorean) {
         effectiveMode = 'ask';
         isAttempt = false;
-      } else if (engWords >= 4 || usesCurrentTarget) {
+      } else if (engWords >= 4 || usesCurrentTarget || (engWords >= 3 && hasSentencePunct)) {
+        // Mixed Korean word like "Today I share some 과일 with my classmates." stays in write mode!
         effectiveMode = 'write';
-        isAttempt = true;
+        // Only auto-advance if it actually uses the current target expression (so bonus sentences on earlier expressions don't skip ahead)
+        isAttempt = usesCurrentTarget;
       } else {
         effectiveMode = 'ask';
         isAttempt = false;
