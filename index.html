@@ -257,6 +257,13 @@
     letter-spacing: -0.005em;
   }
   .passage p:last-child { margin-bottom: 0; }
+  .passage .kw {
+    color: #C93B2B;
+    font-weight: 700;
+    background: rgba(251, 217, 0, 0.30);
+    border-radius: 5px;
+    padding: 0 3px;
+  }
 
   /* Expandable Korean Translation */
   .trans-wrap {
@@ -967,6 +974,92 @@
     headMeta.textContent = '';
   }
 
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function verbFormsPattern(word) {
+    const w = word.toLowerCase();
+    const irreg = {
+      come: 'come|comes|came|coming',
+      become: 'become|becomes|became|becoming',
+      make: 'make|makes|made|making',
+      take: 'take|takes|took|taken|taking',
+      give: 'give|gives|gave|given|giving',
+      get: 'get|gets|got|gotten|getting',
+      go: 'go|goes|went|gone|going',
+      have: 'have|has|had|having',
+      find: 'find|finds|found|finding',
+      keep: 'keep|keeps|kept|keeping',
+      bring: 'bring|brings|brought|bringing',
+      think: 'think|thinks|thought|thinking',
+      begin: 'begin|begins|began|begun|beginning',
+      start: 'start|starts|started|starting',
+      pay: 'pay|pays|paid|paying',
+      spend: 'spend|spends|spent|spending',
+      build: 'build|builds|built|building',
+      feel: 'feel|feels|felt|feeling',
+      say: 'say|says|said|saying',
+      see: 'see|sees|saw|seen|seeing',
+      run: 'run|runs|ran|running',
+      share: 'share|shares|shared|sharing',
+      turn: 'turn|turns|turned|turning',
+      focus: 'focus|focuses|focused|focusing',
+      help: 'help|helps|helped|helping',
+      change: 'change|changes|changed|changing',
+      stay: 'stay|stays|stayed|staying',
+      lead: 'lead|leads|led|leading',
+      leave: 'leave|leaves|left|leaving',
+      hold: 'hold|holds|held|holding',
+      grow: 'grow|grows|grew|grown|growing',
+      write: 'write|writes|wrote|written|writing',
+      read: 'read|reads|reading',
+      know: 'know|knows|knew|known|knowing'
+    };
+    if (irreg[w]) return '(?:' + irreg[w] + ')';
+    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (w.length > 3 && /^[a-z]+$/.test(w)) {
+      const stemE = w.endsWith('e') ? w.slice(0, -1) : w;
+      return '(?:' + esc + '|' + stemE + 'ed|' + stemE + 'es|' + esc + 's|' + stemE + 'ing)';
+    }
+    return esc;
+  }
+
+  function buildVocabRegex(vocabList) {
+    const patterns = [];
+    vocabList.forEach(function (v) {
+      if (!v || !v.en) return;
+      let raw = String(v.en).replace(/~/g, '').replace(/\s+/g, ' ').trim();
+      // Remove trailing placeholder "B" (e.g. "share A with B" -> "share A with")
+      raw = raw.replace(/\s+[A-Z]$/, '').trim();
+      if (!raw) return;
+      const tokens = raw.split(/\s+/);
+      const parts = tokens.map(function (tok, i) {
+        if (/^[A-Z]$/.test(tok)) return '(?:[A-Za-z\'-]+\\s+){0,3}[A-Za-z\'-]+';
+        if (i === 0 && /^[a-z]+$/i.test(tok) && tok.length >= 3) return verbFormsPattern(tok);
+        return tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      });
+      patterns.push(parts.join('\\s+'));
+    });
+    if (!patterns.length) return null;
+    patterns.sort(function (a, b) { return b.length - a.length; });
+    return new RegExp('\\b(' + patterns.join('|') + ')\\b', 'gi');
+  }
+
+  function buildHighlightedParagraph(text, vocabList) {
+    const p = document.createElement('p');
+    const re = buildVocabRegex(vocabList);
+    if (!re) {
+      p.textContent = text;
+      return p;
+    }
+    const safe = escHtml(text);
+    p.innerHTML = safe.replace(re, '<mark class="kw">$1</mark>');
+    return p;
+  }
+
   function render(d) {
     data = d;
     document.title = 'Day ' + d.day + ' · 룩말영어';
@@ -975,10 +1068,9 @@
     document.getElementById('title').textContent = d.title;
 
     const passage = document.getElementById('passage');
+    const vocabList = Array.isArray(d.vocab) ? d.vocab : [];
     setChildren(passage, (d.paragraphs || []).map(function (t) {
-      const p = document.createElement('p');
-      p.textContent = t;
-      return p;
+      return buildHighlightedParagraph(t, vocabList);
     }));
 
     setChildren(transBody, (d.translation || []).map(function (t) {
