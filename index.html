@@ -994,12 +994,6 @@
       intro.appendChild(document.createElement('br'));
       intro.appendChild(document.createTextNode('편한 표현부터 한 문장씩 적어 주세요!'));
       node.appendChild(intro);
-      const vocab = (data && data.vocab) || [];
-      if (vocab.length) {
-        const chips = el('div', 'chips');
-        vocab.forEach(function (v) { chips.appendChild(makeVocabChip(v)); });
-        node.appendChild(chips);
-      }
     } else {
       node.appendChild(el('p', 'msg-text', '읽다가 발음·연도(1600s 같은 것)·문법 궁금한 거 있으면 편하게 물어보세요!'));
       const chips = el('div', 'chips');
