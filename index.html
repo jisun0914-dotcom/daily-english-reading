@@ -343,6 +343,25 @@
     transition: transform 120ms ease-out;
   }
   .cta:active { transform: scale(.98); }
+  .cta-sub {
+    appearance: none;
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    margin-top: 8px;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .cta-sub:active { transform: scale(.98); }
 </style>
 </head>
 <body>
@@ -408,7 +427,8 @@
 
     <section class="card">
       <p class="routine">5분 사전 없이 읽기 → 5분 핵심 단어 체크 → 3분 소리 내어 듣기·따라 읽기 → 2분 주요 표현으로 내 문장 3~5개 만들기</p>
-      <button type="button" class="cta" id="copyBtn">내 문장 보내러 가기</button>
+      <button type="button" class="cta" id="copyBtn">영작하기</button>
+      <button type="button" class="cta-sub" id="askBtn">궁금한 거 물어보기</button>
     </section>
   </div>
 </div>
@@ -432,10 +452,12 @@
   const content = document.getElementById('content');
   const retryBtn = document.getElementById('retryBtn');
   const copyBtn = document.getElementById('copyBtn');
+  const askBtn = document.getElementById('askBtn');
 
   const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
   const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
-  const COPY_LABEL = '내 문장 보내러 가기';
+  const COPY_LABEL = '영작하기';
+  const ASK_LABEL = '궁금한 거 물어보기';
 
   let data = null;
   let currentRate = 1;
@@ -524,6 +546,7 @@
     updateUI();
 
     copyBtn.textContent = COPY_LABEL;
+    askBtn.textContent = ASK_LABEL;
     setView('content');
   }
 
@@ -583,9 +606,7 @@
     transLabel.textContent = open ? '해석 닫기' : '해석 보기';
   });
 
-  copyBtn.addEventListener('click', async function () {
-    if (!data) return;
-    const text = 'Day ' + data.day + ' 내 문장 보낼게!';
+  async function copyText(text, btn, defaultLabel) {
     let ok = false;
     try {
       await navigator.clipboard.writeText(text);
@@ -603,8 +624,18 @@
         ta.remove();
       } catch (e2) { ok = false; }
     }
-    copyBtn.textContent = ok ? '복사했어요 ✓' : text;
-    setTimeout(function () { copyBtn.textContent = COPY_LABEL; }, 1600);
+    btn.textContent = ok ? '복사했어요 ✓ 피클에 붙여넣기' : text;
+    setTimeout(function () { btn.textContent = defaultLabel; }, 1800);
+  }
+
+  copyBtn.addEventListener('click', function () {
+    if (!data) return;
+    copyText('Day ' + data.day + ' 주요 표현 영작 보낼게! ', copyBtn, COPY_LABEL);
+  });
+
+  askBtn.addEventListener('click', function () {
+    if (!data) return;
+    copyText('Day ' + data.day + ' 독해에서 궁금한 게 있어! ', askBtn, ASK_LABEL);
   });
 
   retryBtn.addEventListener('click', load);
