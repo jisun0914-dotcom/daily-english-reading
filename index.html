@@ -440,6 +440,11 @@
   let data = null;
   let currentRate = 1;
 
+  function setChildren(el, nodes) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    nodes.forEach(function (n) { el.appendChild(n); });
+  }
+
   function fmt(sec) {
     if (!Number.isFinite(sec)) return '0:00';
     const s = Math.floor(sec);
@@ -480,13 +485,13 @@
     document.getElementById('title').textContent = d.title;
 
     const passage = document.getElementById('passage');
-    passage.replaceChildren(...(d.paragraphs || []).map(function (t) {
+    setChildren(passage, (d.paragraphs || []).map(function (t) {
       const p = document.createElement('p');
       p.textContent = t;
       return p;
     }));
 
-    transBody.replaceChildren(...(d.translation || []).map(function (t) {
+    setChildren(transBody, (d.translation || []).map(function (t) {
       const p = document.createElement('p');
       p.textContent = t;
       return p;
@@ -497,7 +502,7 @@
 
     const vocab = d.vocab || [];
     document.getElementById('vocabTitle').textContent = '핵심 단어 & 표현 ' + vocab.length;
-    document.getElementById('vocabList').replaceChildren(...vocab.map(function (v) {
+    setChildren(document.getElementById('vocabList'), vocab.map(function (v) {
       const item = document.createElement('div');
       item.className = 'vocab-item';
       const en = document.createElement('span');
