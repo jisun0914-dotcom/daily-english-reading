@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>하루 한 페이지 독해</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F2F4;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --track: #E2E4E8;
+    --sk: #ECEEF1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --track: rgb(255 255 255 / .18);
+      --sk: #24262C;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  [hidden] { display: none !important; }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .head {
+    padding: 4px 2px 2px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .head .meta {
+    font-size: 13px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .title {
+    margin: 0 0 14px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Loading skeleton */
+  .sk {
+    background: var(--sk);
+    border-radius: 8px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .sk-title { height: 26px; width: 82%; margin-bottom: 16px; }
+  .sk-player { height: 86px; border-radius: 14px; margin-bottom: 20px; }
+  .sk-line { height: 15px; margin-bottom: 12px; }
+  .sk-line.short { width: 58%; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+  }
+
+  /* Error */
+  .error-msg {
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--quiet);
+  }
+  .retry-btn {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .retry-btn:active { transform: scale(.98); }
+
+  /* Audio Player */
+  .player {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .player-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .play-btn {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .play-btn:active { transform: scale(.97); }
+  .play-btn svg { width: 16px; height: 16px; display: block; fill: currentColor; }
+
+  .speeds {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .speed-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 120ms ease-out;
+  }
+  .speed-btn.active {
+    background: var(--card);
+    color: var(--text);
+  }
+  .speed-btn:active { transform: scale(.96); }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .range-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  input[type="range"].seek {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track);
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+  }
+  input[type="range"].seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--key);
+    cursor: pointer;
+  }
+  .time {
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Reading Text */
+  .passage p {
+    margin: 0 0 16px;
+    font-size: 16px;
+    line-height: 1.75;
+    letter-spacing: -0.005em;
+  }
+  .passage p:last-child { margin-bottom: 0; }
+
+  /* Expandable Korean Translation */
+  .trans-wrap {
+    margin-top: 18px;
+  }
+  .trans-toggle {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .trans-toggle:active { transform: scale(.985); }
+  .trans-toggle .chev {
+    color: var(--quiet);
+    font-size: 12px;
+    transition: transform 180ms ease-out;
+  }
+  .trans-toggle[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+  }
+  .trans-body {
+    display: none;
+    padding: 14px 4px 2px;
+  }
+  .trans-body.open {
+    display: block;
+  }
+  .trans-body p {
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--quiet);
+  }
+  .trans-body p:last-child { margin-bottom: 0; }
+
+  /* Vocab */
+  .sec-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .vocab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vocab-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .vocab-en {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .vocab-ko {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+
+  /* Routine & Action */
+  .routine {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--quiet);
+    margin: 0 0 14px;
+  }
+  .cta {
+    appearance: none;
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    width: 100%;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .cta:active { transform: scale(.98); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 id="headTitle">하루 한 페이지</h1>
+    <div class="meta" id="headMeta"></div>
+  </div>
+
+  <section class="card" id="loadingCard" aria-label="불러오는 중">
+    <div class="sk sk-title"></div>
+    <div class="sk sk-player"></div>
+    <div class="sk sk-line"></div>
+    <div class="sk sk-line"></div>
+    <div class="sk sk-line short"></div>
+  </section>
+
+  <section class="card" id="errorCard" hidden>
+    <p class="error-msg">오늘의 독해를 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+    <button type="button" class="retry-btn" id="retryBtn">다시 시도</button>
+  </section>
+
+  <div class="content" id="content" hidden>
+    <section class="card">
+      <h2 class="title" id="title"></h2>
+
+      <div class="player">
+        <div class="player-top">
+          <button type="button" class="play-btn" id="playBtn" aria-label="원문 듣기">
+            <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span id="playLabel">듣기</span>
+          </button>
+          <div class="speeds" role="group" aria-label="재생 속도">
+            <button type="button" class="speed-btn" data-rate="0.8">0.8x</button>
+            <button type="button" class="speed-btn active" data-rate="1">1x</button>
+            <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+          </div>
+        </div>
+        <div class="progress-row">
+          <div class="range-wrap">
+            <input type="range" class="seek" id="seek" min="0" max="100" value="0" step="0.1" aria-label="재생 위치">
+          </div>
+          <div class="time" id="timeText">0:00 / 0:00</div>
+        </div>
+        <audio id="audio" preload="metadata"></audio>
+      </div>
+
+      <div class="passage" id="passage"></div>
+
+      <div class="trans-wrap">
+        <button type="button" class="trans-toggle" id="transBtn" aria-expanded="false" aria-controls="transBody">
+          <span id="transLabel">해석 보기</span>
+          <span class="chev">▼</span>
+        </button>
+        <div class="trans-body" id="transBody"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="sec-title" id="vocabTitle">핵심 단어 &amp; 표현</h3>
+      <div class="vocab-list" id="vocabList"></div>
+    </section>
+
+    <section class="card">
+      <p class="routine">5분 사전 없이 읽기 → 5분 핵심 단어 체크 → 3분 소리 내어 듣기·따라 읽기 → 2분 주요 표현으로 내 문장 3~5개 만들기</p>
+      <button type="button" class="cta" id="copyBtn">내 문장 보내러 가기</button>
+    </section>
+  </div>
+</div>
+
+<script>
+  const TODAY_URL = 'today.json';
+  const audio = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const playLabel = document.getElementById('playLabel');
+  const seek = document.getElementById('seek');
+  const timeText = document.getElementById('timeText');
+  const speedBtns = document.querySelectorAll('.speed-btn');
+  const transBtn = document.getElementById('transBtn');
+  const transBody = document.getElementById('transBody');
+  const transLabel = document.getElementById('transLabel');
+  const headTitle = document.getElementById('headTitle');
+  const headMeta = document.getElementById('headMeta');
+  const loadingCard = document.getElementById('loadingCard');
+  const errorCard = document.getElementById('errorCard');
+  const content = document.getElementById('content');
+  const retryBtn = document.getElementById('retryBtn');
+  const copyBtn = document.getElementById('copyBtn');
+
+  const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
+  const PAUSE_SVG = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+  const COPY_LABEL = '내 문장 보내러 가기';
+
+  let data = null;
+  let currentRate = 1;
+
+  function fmt(sec) {
+    if (!Number.isFinite(sec)) return '0:00';
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + String(r).padStart(2, '0');
+  }
+
+  function updateUI() {
+    const dur = audio.duration || (data && data.durationSeconds) || 0;
+    const cur = audio.currentTime || 0;
+    seek.value = dur > 0 ? (cur / dur) * 100 : 0;
+    timeText.textContent = fmt(cur) + ' / ' + fmt(dur);
+  }
+
+  function setPlaying(playing) {
+    playIcon.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    playLabel.textContent = playing ? '일시정지' : '듣기';
+  }
+
+  function setView(view) {
+    loadingCard.hidden = view !== 'loading';
+    errorCard.hidden = view !== 'error';
+    content.hidden = view !== 'content';
+  }
+
+  function showError() {
+    setView('error');
+    headTitle.textContent = '하루 한 페이지';
+    headMeta.textContent = '';
+  }
+
+  function render(d) {
+    data = d;
+    document.title = 'Day ' + d.day + ' · 하루 한 페이지 독해';
+    headTitle.textContent = 'Day ' + d.day + ' · 하루 한 페이지';
+    headMeta.textContent = [d.level, d.category].filter(Boolean).join(' · ');
+    document.getElementById('title').textContent = d.title;
+
+    const passage = document.getElementById('passage');
+    passage.replaceChildren(...(d.paragraphs || []).map(function (t) {
+      const p = document.createElement('p');
+      p.textContent = t;
+      return p;
+    }));
+
+    transBody.replaceChildren(...(d.translation || []).map(function (t) {
+      const p = document.createElement('p');
+      p.textContent = t;
+      return p;
+    }));
+    transBody.classList.remove('open');
+    transBtn.setAttribute('aria-expanded', 'false');
+    transLabel.textContent = '해석 보기';
+
+    const vocab = d.vocab || [];
+    document.getElementById('vocabTitle').textContent = '핵심 단어 & 표현 ' + vocab.length;
+    document.getElementById('vocabList').replaceChildren(...vocab.map(function (v) {
+      const item = document.createElement('div');
+      item.className = 'vocab-item';
+      const en = document.createElement('span');
+      en.className = 'vocab-en';
+      en.textContent = v.en;
+      const ko = document.createElement('span');
+      ko.className = 'vocab-ko';
+      ko.textContent = v.ko;
+      item.append(en, ko);
+      return item;
+    }));
+
+    audio.pause();
+    audio.currentTime = 0;
+    audio.src = d.audioUrl || '';
+    audio.playbackRate = currentRate;
+    audio.load();
+    setPlaying(false);
+    updateUI();
+
+    copyBtn.textContent = COPY_LABEL;
+    setView('content');
+  }
+
+  async function load() {
+    setView('loading');
+    try {
+      const res = await fetch(TODAY_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (!json || typeof json.title !== 'string' || !Array.isArray(json.paragraphs) || !json.audioUrl) {
+        throw new Error('invalid today.json');
+      }
+      render(json);
+    } catch (err) {
+      showError();
+    }
+  }
+
+  playBtn.addEventListener('click', function () {
+    if (audio.paused) {
+      audio.play().catch(function () {});
+    } else {
+      audio.pause();
+    }
+  });
+
+  audio.addEventListener('play', function () { setPlaying(true); });
+  audio.addEventListener('pause', function () { setPlaying(false); });
+  audio.addEventListener('ended', function () {
+    setPlaying(false);
+    audio.currentTime = 0;
+    updateUI();
+  });
+  audio.addEventListener('loadedmetadata', function () {
+    audio.playbackRate = currentRate;
+    updateUI();
+  });
+  audio.addEventListener('timeupdate', updateUI);
+
+  seek.addEventListener('input', function () {
+    const dur = audio.duration || (data && data.durationSeconds) || 0;
+    if (dur > 0) audio.currentTime = (Number(seek.value) / 100) * dur;
+    updateUI();
+  });
+
+  speedBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentRate = Number(btn.dataset.rate);
+      audio.playbackRate = currentRate;
+      speedBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+    });
+  });
+
+  transBtn.addEventListener('click', function () {
+    const open = transBody.classList.toggle('open');
+    transBtn.setAttribute('aria-expanded', String(open));
+    transLabel.textContent = open ? '해석 닫기' : '해석 보기';
+  });
+
+  copyBtn.addEventListener('click', async function () {
+    if (!data) return;
+    const text = 'Day ' + data.day + ' 내 문장 보낼게!';
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (e2) { ok = false; }
+    }
+    copyBtn.textContent = ok ? '복사했어요 ✓' : text;
+    setTimeout(function () { copyBtn.textContent = COPY_LABEL; }, 1600);
+  });
+
+  retryBtn.addEventListener('click', load);
+
+  load();
+</script>
+</body>
+</html>

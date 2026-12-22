@@ -1,0 +1,55 @@
+# 하루 한 페이지 독해 (daily-english-reading)
+
+지선님의 매일 아침 A2~B1 영어 독해 페이지입니다. Android 위젯 앱(`kr.lookmal.dailyreading`)이
+이 저장소의 `today.json`과 `dayN.mp3`를 읽어서 홈 화면에서 바로 듣기를 재생합니다.
+
+## URLs
+
+- 페이지: https://jisun0914-dotcom.github.io/daily-english-reading/
+- 오늘 데이터: https://jisun0914-dotcom.github.io/daily-english-reading/today.json
+- Day 1 오디오: https://jisun0914-dotcom.github.io/daily-english-reading/day1.mp3
+
+## 파일
+
+| 파일 | 역할 |
+|---|---|
+| `index.html` | 모바일 웹 페이지 (앱 WebView도 이 페이지를 엽니다). `today.json`을 읽어서 그립니다. |
+| `today.json` | 오늘의 독해 데이터. 매일 이것만 새로 쓰면 됩니다. |
+| `dayN.mp3` | 그날의 영어 원문 오디오. 지우지 말고 날짜별로 쌓아 둡니다. |
+
+## 매일 업데이트하는 방법
+
+1. 새 오디오를 `dayN.mp3`로 추가한다 (예: `day2.mp3`).
+2. `today.json`을 오늘 내용으로 덮어쓴다. `audioUrl`은 `https://jisun0914-dotcom.github.io/daily-english-reading/dayN.mp3`.
+3. `git add . && git commit -m "Day N" && git push` — GitHub Pages에 1분 안팎으로 반영된다.
+
+`index.html`은 수정할 필요가 없습니다.
+
+## today.json 스키마
+
+```json
+{
+  "day": 1,
+  "date": "2026-12-22",
+  "category": "문화·역사",
+  "level": "A2~B1",
+  "title": "How Coffeehouses Became \"Idea Factories\"",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day1.mp3",
+  "durationSeconds": 53,
+  "paragraphs": ["영문 단락 1", "영문 단락 2", "영문 단락 3"],
+  "translation": ["한글 해석 1", "한글 해석 2", "한글 해석 3"],
+  "vocab": [
+    { "en": "focus on", "ko": "~에 집중하다 (전치사 on과 세트)" }
+  ]
+}
+```
+
+- `day`: 정수, 1부터.
+- `date`: `YYYY-MM-DD`.
+- `title`: 영문 제목.
+- `level`: 예) `A2~B1`.
+- `category`: 예) `문화·역사`.
+- `audioUrl`: 절대 https URL.
+- `durationSeconds`: 오디오 길이(초, 정수).
+- `paragraphs` / `translation`: 단락 배열 (1:1 순서).
+- `vocab`: `{en, ko}` 배열 (5개 권장).
