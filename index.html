@@ -566,28 +566,27 @@
     margin-bottom: 2px;
   }
   .tts-btn {
-    border: 1px solid rgba(31, 28, 20, 0.14);
-    background: #FFFFFF;
-    color: var(--ink);
+    border: none;
+    background: transparent;
+    color: var(--quiet);
     border-radius: 999px;
-    height: 22px;
-    min-width: 22px;
-    padding: 0 7px;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
+    width: 24px;
+    height: 24px;
+    padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
     cursor: pointer;
-    font-family: inherit;
-    transition: transform 0.1s ease, background 0.12s ease;
+    transition: transform 0.1s ease, background 0.12s ease, color 0.12s ease;
   }
-  .tts-btn:active { transform: scale(0.94); }
+  .tts-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  .tts-btn:active { transform: scale(0.9); }
   .tts-btn.speaking {
     background: var(--accent);
-    border-color: var(--accent);
     color: var(--ink);
   }
   .fb-en { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
@@ -1413,8 +1412,9 @@
     const box = el('div', 'fb-up');
     const top = el('div', 'fb-up-top');
     top.appendChild(el('span', 'fb-pill', level));
-    const speakBtn = el('button', 'tts-btn', '🔊 듣기');
+    const speakBtn = el('button', 'tts-btn', '');
     speakBtn.type = 'button';
+    speakBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
     speakBtn.setAttribute('aria-label', level + ' 예문 듣기');
     speakBtn.addEventListener('click', function () { speakEnglish(en, speakBtn); });
     top.appendChild(speakBtn);
