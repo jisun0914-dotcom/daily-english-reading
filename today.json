@@ -1,39 +1,39 @@
 {
-  "day": 2,
-  "date": "2026-12-23",
+  "day": 3,
+  "date": "2026-12-24",
   "category": "문화·역사",
   "level": "A2~B1",
-  "title": "How the Sandwich Got Its Name",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day2.mp3",
-  "durationSeconds": 52,
+  "title": "Why We Decorate Christmas Trees",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day3.mp3",
+  "durationSeconds": 53,
   "paragraphs": [
-    "In the 1700s, a British man named John Montagu loved playing card games. He played for many hours and did not want to leave the table, even to eat dinner. One day, he got hungry during a long game. So he asked a worker for some meat between two pieces of bread.",
-    "With the bread, John could hold his meal in one hand and keep playing cards with the other. His hands stayed clean, and he did not drop any food on the cards. Soon, his friends saw how easy it was and asked for \"the same as Sandwich!\" John's title was the Earl of Sandwich, so people named the food after him.",
-    "Over the years, the simple meal spread across England and then around the world. People started putting cheese, eggs, vegetables, and sauces inside the bread. Today, millions of people eat sandwiches to save time on busy days. A quick snack for one hungry gamer became a favorite food everywhere."
+    "In northern Europe, winter nights were very long and cold. Long before electric lights, families loved evergreen trees because they stayed green all year. They often brought green branches inside their homes to remember that spring would come again.",
+    "In the 1500s, people in Germany started to put up whole trees in their living rooms. They hung apples, nuts, and small candles on the branches to light up the dark winter evenings. Later, in 1848, a famous drawing of the British royal family beside a tree helped this idea spread to England and the United States.",
+    "Over time, safe electric lights and shiny glass balls replaced the real candles. Today, families around the world gather around the tree to open gifts and take photos together. A simple winter tradition from Germany became one of the warmest symbols of the year-end season."
   ],
   "translation": [
-    "1700년대에 존 몬태규라는 영국 남자는 카드 게임을 아주 좋아했습니다. 그는 몇 시간이고 게임을 했고, 심지어 저녁을 먹으러도 테이블을 떠나고 싶지 않았습니다. 어느 날 긴 게임 도중에 배가 고파졌습니다. 그래서 그는 직원에게 빵 두 조각 사이에 고기를 좀 넣어 달라고 요청했습니다.",
-    "빵 덕분에 존은 한 손으로 식사를 들고 다른 손으로 계속 카드를 칠 수 있었습니다. 손은 깨끗하게 유지되었고, 카드 위에 음식을 떨어뜨리지도 않았습니다. 곧 친구들이 그게 얼마나 편한지 보고 \"샌드위치랑 같은 걸로!\"라고 주문했습니다. 존의 작위가 샌드위치 백작이었기 때문에 사람들은 그의 이름을 따서 그 음식 이름을 지었습니다.",
-    "세월이 흐르며 이 간단한 식사는 영국 전역으로, 그리고 전 세계로 퍼져 나갔습니다. 사람들은 빵 안에 치즈, 달걀, 채소, 소스를 넣기 시작했습니다. 오늘날 수백만 명의 사람들이 바쁜 날에 시간을 아끼려고 샌드위치를 먹습니다. 배고픈 한 게이머를 위한 간편한 간식이 어디서나 사랑받는 음식이 되었습니다."
+    "북유럽에서는 겨울밤이 매우 길고 추웠습니다. 전등이 생기기 훨씬 전부터 가족들은 일 년 내내 푸르게 남아 있는 상록수를 좋아했습니다. 그들은 봄이 다시 온다는 것을 기억하려고 종종 집 안으로 푸른 나뭇가지를 들여놓곤 했습니다.",
+    "1500년대에 독일 사람들은 거실에 통나무째로 트리를 세우기 시작했습니다. 그들은 어두운 겨울 저녁을 환하게 밝히기 위해 나뭇가지에 사과, 견과류, 작은 양초를 걸었습니다. 나중에 1848년에 트리 옆에 선 영국 왕실의 유명한 그림 덕분에 이 아이디어가 영국과 미국으로 퍼져 나갔습니다.",
+    "시간이 지나면서 안전한 전구와 반짝이는 유리 구슬이 진짜 양초를 대신하게 되었습니다. 오늘날 전 세계 가족들은 선물을 열어 보고 함께 사진을 찍기 위해 트리 주위에 모입니다. 독일의 소박한 겨울 전통이 연말 시즌의 가장 따뜻한 상징 중 하나가 되었습니다."
   ],
   "vocab": [
     {
-      "en": "keep ~ing",
-      "ko": "계속 ~하다 (keep 뒤에는 -ing)",
-      "example": "With the bread, John could hold his meal in one hand and keep playing cards with the other.",
-      "exampleKo": "빵 덕분에 존은 한 손으로 식사를 들고 다른 손으로 계속 카드를 칠 수 있었어요."
+      "en": "put up",
+      "ko": "(트리·장식 등을) 세우다·달다",
+      "example": "In the 1500s, people in Germany started to put up whole trees in their living rooms.",
+      "exampleKo": "1500년대에 독일 사람들은 거실에 통째로 나무를 세우기 시작했어요."
     },
     {
-      "en": "ask for",
-      "ko": "~을 요청하다·주문하다 (전치사 for와 세트)",
-      "example": "So he asked a worker for some meat between two pieces of bread.",
-      "exampleKo": "그래서 그는 직원에게 빵 두 조각 사이에 고기를 끼워 달라고 요청했어요."
+      "en": "light up",
+      "ko": "환하게 밝히다 (과거형 lit up)",
+      "example": "They hung apples, nuts, and small candles on the branches to light up the dark winter evenings.",
+      "exampleKo": "그들은 어두운 겨울 저녁을 환하게 밝히기 위해 나뭇가지에 사과, 견과류, 작은 양초를 걸었어요."
     },
     {
-      "en": "save time",
-      "ko": "시간을 아끼다",
-      "example": "Today, millions of people eat sandwiches to save time on busy days.",
-      "exampleKo": "오늘날 수백만 명의 사람들이 바쁜 날에 시간을 아끼려고 샌드위치를 먹어요."
+      "en": "spread to",
+      "ko": "~로 퍼지다 (전치사 to와 세트, 과거형도 spread)",
+      "example": "Later, in 1848, a famous drawing of the British royal family beside a tree helped this idea spread to England and the United States.",
+      "exampleKo": "나중에 1848년에 트리 옆에 선 영국 왕실의 유명한 그림 덕분에 이 아이디어가 영국과 미국으로 퍼져 나갔어요."
     }
   ]
 }
