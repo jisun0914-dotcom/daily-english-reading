@@ -18,16 +18,16 @@
   ],
   "vocab": [
     {
-      "en": "ask for",
-      "ko": "~을 요청하다·주문하다 (전치사 for와 세트)",
-      "example": "So he asked a worker for some meat between two pieces of bread.",
-      "exampleKo": "그래서 그는 직원에게 빵 두 조각 사이에 고기를 끼워 달라고 요청했어요."
-    },
-    {
       "en": "keep ~ing",
       "ko": "계속 ~하다 (keep 뒤에는 -ing)",
       "example": "With the bread, John could hold his meal in one hand and keep playing cards with the other.",
       "exampleKo": "빵 덕분에 존은 한 손으로 식사를 들고 다른 손으로 계속 카드를 칠 수 있었어요."
+    },
+    {
+      "en": "ask for",
+      "ko": "~을 요청하다·주문하다 (전치사 for와 세트)",
+      "example": "So he asked a worker for some meat between two pieces of bread.",
+      "exampleKo": "그래서 그는 직원에게 빵 두 조각 사이에 고기를 끼워 달라고 요청했어요."
     },
     {
       "en": "name A after B",

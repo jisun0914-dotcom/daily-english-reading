@@ -1134,7 +1134,18 @@
     document.getElementById('title').textContent = d.title;
 
     const passage = document.getElementById('passage');
-    const vocabList = Array.isArray(d.vocab) ? d.vocab : [];
+    const rawVocabList = Array.isArray(d.vocab) ? d.vocab : [];
+    const fullText = (d.paragraphs || []).join('\n\n');
+    const vocabList = rawVocabList.slice().sort(function (a, b) {
+      function firstPos(v) {
+        const pats = buildVocabPatterns([v]);
+        if (!pats.length) return Number.MAX_SAFE_INTEGER;
+        const m = new RegExp('\\b' + pats[0].pat + '\\b', 'i').exec(fullText);
+        return m ? m.index : Number.MAX_SAFE_INTEGER;
+      }
+      return firstPos(a) - firstPos(b);
+    });
+    d.vocab = vocabList;
     setChildren(passage, (d.paragraphs || []).map(function (t) {
       return buildHighlightedParagraph(t, vocabList);
     }));
