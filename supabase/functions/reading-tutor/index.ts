@@ -37,7 +37,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://jisun0914-dotcom.github.io",
 ]);
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"];
+const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 /** 이 인스턴스에서 실제로 응답한 모델을 기억해 두고 다음 요청부터 먼저 씁니다. */
 let workingModel: string | null = null;
 
@@ -180,6 +180,7 @@ const WRITE_SYSTEM = [
   "→ reply: \"\"",
   "",
   "[톤·형식]",
+  "- 설명·교정·예문을 쓰기 전에 A/B 순서(예: would rather A than B = B하느니 차라리 A하겠다), 부정/긍정, 시제, 한국어 해석 방향이 서로 모순되지 않는지 스스로 한 번 검증한다.",
   "- 설명은 친근한 존댓말(~해요/~어요). 이모지·마크다운 기호(*, #, `) 금지.",
   "- corrected·b1·b2는 각각 영문장 하나만. 줄바꿈 없이 끝에 마침표까지.",
   "- 사용자가 오늘 표현을 하나도 안 쓴 영문장을 보내면 고쳐 주고, target에 어울리는 오늘 표현을 하나 골라 b1·b2에 살린다.",
@@ -214,9 +215,10 @@ const ASK_SYSTEM = [
   "- 연도·숫자 읽기: 1600s → sixteen hundreds (식스틴 헌드러즈) / 17th century → the seventeenth century / 1900s → nineteen hundreds / 2000s → two thousands.",
   "- 발음을 물으면 자연스러운 영어 철자와 쉬운 한글 발음 힌트를 함께 준다. 예: \"sixteen hundreds (식스틴 헌드러즈)\"",
   "- 지문에 나온 표현이면 지문 속 문장을 함께 짚어 설명한다.",
+  "- A/B 순서(예: would rather A than B = B하느니 차라리 A하겠다), 시제, 해석 방향이 앞뒤가 맞는지 스스로 한 번 검수하고 답한다.",
   "- 확실하지 않은 것은 지어내지 않는다. 모르면 모른다고 짧게 말한다.",
   "- 꼭 필요할 때만 예문을 1개 덧붙인다.",
-  "- 사용자가 질문이 아니라 영작 문장을 보내면, 이 창은 '궁금한 거 물어보기' 창이라고 한 줄 안내하고 읽다가 궁금한 점을 편하게 물어보라고 권한다.",
+  "- 사용자가 가벼운 리액션·농담·짧은 감상('정신차리자', '아하', '고마워' 등)을 보내면 딱딱하게 안내하지 말고 재치 있고 다정하게 1문장으로 맞장구친다.",
 ].join("\n");
 
 const ASK_SCHEMA = {
