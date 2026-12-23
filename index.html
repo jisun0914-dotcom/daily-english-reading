@@ -1465,7 +1465,7 @@
       wrap.appendChild(ul);
     }
 
-    if (reply.b1 || reply.b2) {
+    if (!msg.hideUpgrade && (reply.b1 || reply.b2)) {
       wrap.appendChild(el('p', 'fb-label fb-uphead', reply.target ? '한 단계 업그레이드 · ' + reply.target : '한 단계 업그레이드'));
       if (reply.b1) wrap.appendChild(makeUpgrade('B1+', reply.b1, reply.b1Ko));
       if (reply.b2) wrap.appendChild(makeUpgrade('B2', reply.b2, reply.b2Ko));
@@ -1478,6 +1478,7 @@
     const list = chatHistory[chatMode] || [];
     const frag = document.createDocumentFragment();
     let lastUser = '';
+    let seenDone = false;
     list.forEach(function (msg) {
       if (msg.role === 'user') {
         lastUser = msg.text || '';
@@ -1491,13 +1492,18 @@
         return;
       }
       if (msg.kind === 'write') {
-        frag.appendChild(makeWriteBubble(msg, lastUser));
+        const displayMsg = (seenDone || msg.hideUpgrade) ? Object.assign({}, msg, { hideUpgrade: true }) : msg;
+        frag.appendChild(makeWriteBubble(displayMsg, lastUser));
         return;
       }
       if (msg.kind === 'ask') {
         const node = el('div', 'msg ai');
-        node.appendChild(el('p', 'msg-text', (msg.reply && msg.reply.answer) || ''));
         const ansText = (msg.reply && msg.reply.answer) || '';
+        if (/^🎉\s*오늘\s*\d+개\s*표현\s*모두\s*끝!/.test(ansText)) {
+          if (seenDone) return;
+          seenDone = true;
+        }
+        node.appendChild(el('p', 'msg-text', ansText));
         const mJump = ansText.match(/^다음\s*\((\d+)\/\d+\)/);
         if (mJump) {
           node.classList.add('kw-jump');
@@ -1620,6 +1626,9 @@
         return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
       }).length;
       const idx = shownNext + 1;
+      const alreadyDone = list.some(function (m) {
+        return m.role === 'ai' && m.kind === 'ask' && /^🎉\s*오늘\s*\d+개\s*표현\s*모두\s*끝!/.test((m.reply && m.reply.answer) || '');
+      });
       if (idx < data.vocab.length) {
         const next = data.vocab[idx];
         list.push({
@@ -1627,7 +1636,7 @@
           kind: 'ask',
           reply: { answer: '다음 (' + (idx + 1) + '/' + data.vocab.length + ') · ' + next.en + (next.ko ? ' — ' + next.ko : '') }
         });
-      } else {
+      } else if (!alreadyDone) {
         list.push({
           role: 'ai',
           kind: 'ask',
@@ -1708,10 +1717,13 @@
     try {
       const body = await callTutor(effectiveMode, text, history);
       if (typing.parentNode) typing.parentNode.removeChild(typing);
-      list.push({ role: 'ai', kind: effectiveMode === 'write' ? 'write' : 'ask', reply: body.reply || {} });
+      const alreadyDoneBefore = list.some(function (m) {
+        return m.role === 'ai' && m.kind === 'ask' && /^🎉\s*오늘\s*\d+개\s*표현\s*모두\s*끝!/.test((m.reply && m.reply.answer) || '');
+      });
+      list.push({ role: 'ai', kind: effectiveMode === 'write' ? 'write' : 'ask', reply: body.reply || {}, hideUpgrade: effectiveMode === 'write' && alreadyDoneBefore });
 
       // Auto-advance ONLY after a genuine English sentence attempt (not questions or short phrase lookups)
-      if (mode === 'write' && isAttempt && data && Array.isArray(data.vocab) && data.vocab.length > 0) {
+      if (mode === 'write' && isAttempt && !alreadyDoneBefore && data && Array.isArray(data.vocab) && data.vocab.length > 0) {
         const shownNext = list.filter(function (m) {
           return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
         }).length;
