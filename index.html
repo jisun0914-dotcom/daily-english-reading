@@ -1200,6 +1200,14 @@
     autoGrowInput();
     updateSendButton();
     setView('content');
+    // Returning users who already started chatting today jump straight to the latest chat bubble
+    if (chatHistory.write.some(function (m) { return m.role === 'user'; })) {
+      const jumpEnd = function () {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'auto' });
+      };
+      requestAnimationFrame(function () { requestAnimationFrame(jumpEnd); });
+      setTimeout(jumpEnd, 180);
+    }
   }
 
   async function load() {
