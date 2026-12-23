@@ -1063,7 +1063,7 @@
     };
     if (irreg[w]) return '(?:' + irreg[w] + ')';
     const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (w.length > 3 && /^[a-z]+$/.test(w)) {
+    if (w.length >= 3 && /^[a-z]+$/.test(w)) {
       const stemE = w.endsWith('e') ? w.slice(0, -1) : w;
       return '(?:' + esc + '|' + stemE + 'ed|' + stemE + 'es|' + esc + 's|' + stemE + 'ing)';
     }
@@ -1074,11 +1074,12 @@
     const items = [];
     vocabList.forEach(function (v, idx) {
       if (!v || !v.en) return;
-      let raw = String(v.en).replace(/~/g, '').replace(/\s+/g, ' ').trim();
+      let raw = String(v.en).replace(/~ing\b/gi, '__ING__').replace(/~/g, '').replace(/\s+/g, ' ').trim();
       raw = raw.replace(/\s+[A-Z]$/, '').trim();
       if (!raw) return;
       const tokens = raw.split(/\s+/);
       const parts = tokens.map(function (tok, i) {
+        if (tok === '__ING__') return '[A-Za-z]+ing';
         if (/^[A-Z]$/.test(tok)) return '(?:[A-Za-z\'-]+\\s+){0,3}[A-Za-z\'-]+';
         if (i === 0 && /^[a-z]+$/i.test(tok) && tok.length >= 3) return verbFormsPattern(tok);
         return tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
