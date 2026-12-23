@@ -1425,16 +1425,32 @@
     } catch (_) {}
   }
 
+  function makeSpeakButton(en, ariaLabel) {
+    const speakBtn = el('button', 'tts-btn', '');
+    speakBtn.type = 'button';
+    speakBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+    speakBtn.setAttribute('aria-label', ariaLabel || '영문장 듣기');
+    speakBtn.addEventListener('click', function () { speakEnglish(en, speakBtn); });
+    return speakBtn;
+  }
+
+  function extractAskEnglish(ansText, userPrompt) {
+    if (!ansText || /^다음\s*\(/.test(ansText) || /^🎉/.test(ansText)) return '';
+    // Only pull out a standalone card when the user asked for English/writing OR the answer explicitly says "영어로 ..."
+    const isTranslateAsk = /영작|영어로|영어\s*표현|번역/.test(userPrompt || '') || /영어로\s*["'“‘]?[A-Za-z]/.test(ansText);
+    if (!isTranslateAsk) return '';
+    const m = ansText.match(/([A-Z][A-Za-z0-9'’,\-\s]{6,140}?[.!?])(?=\s|이라고|라고|처럼|으로|입니다|예요|이에요|["'”’]|$)/);
+    if (!m) return '';
+    const cand = m[1].replace(/\s+/g, ' ').trim();
+    const words = cand.match(/[A-Za-z']+/g) || [];
+    return words.length >= 3 ? cand : '';
+  }
+
   function makeUpgrade(level, en, ko) {
     const box = el('div', 'fb-up');
     const top = el('div', 'fb-up-top');
     top.appendChild(el('span', 'fb-pill', level));
-    const speakBtn = el('button', 'tts-btn', '');
-    speakBtn.type = 'button';
-    speakBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
-    speakBtn.setAttribute('aria-label', level + ' 예문 듣기');
-    speakBtn.addEventListener('click', function () { speakEnglish(en, speakBtn); });
-    top.appendChild(speakBtn);
+    top.appendChild(makeSpeakButton(en, level + ' 예문 듣기'));
     box.appendChild(top);
     box.appendChild(el('p', 'fb-en', en));
     if (ko) box.appendChild(el('p', 'fb-ko', ko));
@@ -1502,6 +1518,17 @@
         if (/^🎉\s*오늘\s*\d+개\s*표현\s*모두\s*끝!/.test(ansText)) {
           if (seenDone) return;
           seenDone = true;
+        }
+        const extractedEn = extractAskEnglish(ansText, lastUser);
+        if (extractedEn) {
+          const box = el('div', 'fb-up');
+          const top = el('div', 'fb-up-top');
+          top.appendChild(el('span', 'fb-pill', '영작'));
+          top.appendChild(makeSpeakButton(extractedEn, '영작 듣기'));
+          box.appendChild(top);
+          box.appendChild(el('p', 'fb-en', extractedEn));
+          box.style.marginBottom = '10px';
+          node.appendChild(box);
         }
         node.appendChild(el('p', 'msg-text', ansText));
         const mJump = ansText.match(/^다음\s*\((\d+)\/\d+\)/);
