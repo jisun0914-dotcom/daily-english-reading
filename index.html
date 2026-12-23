@@ -1161,12 +1161,17 @@
 
     const vocab = d.vocab || [];
     document.getElementById('vocabTitle').textContent = '핵심 단어 & 표현 ' + vocab.length;
-    setChildren(document.getElementById('vocabList'), vocab.map(function (v) {
+    const instaBtnEl = document.getElementById('instaBtn');
+    if (instaBtnEl) {
+      instaBtnEl.textContent = vocab.length <= 3 ? '인스타 카드 만들기 (4:5)' : '인스타 카드 2장 만들기 (4:5)';
+    }
+    const vocabListEl = document.getElementById('vocabList');
+    setChildren(vocabListEl, vocab.map(function (v, idx) {
       const item = document.createElement('div');
       item.className = 'vocab-item';
       const en = document.createElement('span');
       en.className = 'vocab-en';
-      en.textContent = v.en;
+      en.textContent = (idx + 1) + '. ' + v.en;
       const ko = document.createElement('span');
       ko.className = 'vocab-ko';
       ko.textContent = v.ko;
@@ -1981,10 +1986,18 @@
     }
     const zebra = await loadZebraImg();
     const vocab = (data.vocab || []).slice(0, 5);
-    instaSlides = [
-      drawInstaSlide(zebra, 0, vocab.slice(0, 2), 1),
-      drawInstaSlide(zebra, 1, vocab.slice(2, 5), 3)
-    ];
+    if (vocab.length <= 3) {
+      instaSlides = [drawInstaSlide(zebra, 0, vocab, 1)];
+      instaTab1.textContent = '1장 (1~' + vocab.length + '번)';
+      instaTab2.hidden = true;
+    } else {
+      instaSlides = [
+        drawInstaSlide(zebra, 0, vocab.slice(0, 2), 1),
+        drawInstaSlide(zebra, 1, vocab.slice(2, 5), 3)
+      ];
+      instaTab1.textContent = '1장 (1~2번)';
+      instaTab2.hidden = false;
+    }
     showInstaSlide(0);
     instaModal.hidden = false;
   }
