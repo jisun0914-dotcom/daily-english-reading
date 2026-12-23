@@ -37,7 +37,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://jisun0914-dotcom.github.io",
 ]);
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
 /** 이 인스턴스에서 실제로 응답한 모델을 기억해 두고 다음 요청부터 먼저 씁니다. */
 let workingModel: string | null = null;
 
