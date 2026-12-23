@@ -1644,13 +1644,31 @@
       const engWords = (text.match(/[A-Za-z']+/g) || []).length;
       const korWords = (text.match(/[가-힣]+/g) || []).length;
       const hasSentencePunct = /[.!]\s*$/.test(text);
-      const shownNextNow = list.filter(function (m) {
+      const nextBubbles = list.filter(function (m) {
         return m.role === 'ai' && m.kind === 'ask' && /^다음\s*\(/.test((m.reply && m.reply.answer) || '');
-      }).length;
-      const currentVocab = (data && Array.isArray(data.vocab) && data.vocab[shownNextNow]) ? data.vocab[shownNextNow] : null;
-      usesCurrentTarget = currentVocab && currentVocab.en
-        ? text.toLowerCase().indexOf(currentVocab.en.split(/\s+/)[0].toLowerCase()) !== -1
-        : false;
+      });
+      const shownNextNow = nextBubbles.length;
+      // Match the exact expression actually displayed in the latest "다음 (N/M) · <en>" bubble
+      // (protects against vocab reordering while an older chat history is still in localStorage)
+      let currentVocab = (data && Array.isArray(data.vocab) && data.vocab[shownNextNow]) ? data.vocab[shownNextNow] : null;
+      if (nextBubbles.length > 0 && data && Array.isArray(data.vocab)) {
+        const lastCue = String((nextBubbles[nextBubbles.length - 1].reply && nextBubbles[nextBubbles.length - 1].reply.answer) || '');
+        const mCue = lastCue.match(/^다음\s*\(\d+\/\d+\)\s*·\s*([^—]+?)(?:\s*—|$)/);
+        if (mCue) {
+          const cueEn = mCue[1].trim().toLowerCase();
+          const matched = data.vocab.find(function (v) { return v && v.en && v.en.trim().toLowerCase() === cueEn; });
+          if (matched) currentVocab = matched;
+        }
+      }
+      if (currentVocab && currentVocab.en) {
+        const firstTok = currentVocab.en.split(/\s+/)[0];
+        const firstPat = /^[a-z]+$/i.test(firstTok) && firstTok.length >= 3
+          ? '\\b' + verbFormsPattern(firstTok) + '\\b'
+          : '\\b' + firstTok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b';
+        usesCurrentTarget = new RegExp(firstPat, 'i').test(text);
+      } else {
+        usesCurrentTarget = false;
+      }
       const isShortPhraseLookup = !usesCurrentTarget && engWords > 0 && engWords <= 3 && !hasSentencePunct;
       const isMostlyKorean = korWords > engWords || (korWords > 0 && engWords <= 2);
 
