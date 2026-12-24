@@ -1874,143 +1874,194 @@
     });
   }
 
-  function drawInstaSlide(zebra, slideIdx, items, startNum) {
+  function drawInstaSlide(zebra, slideIdx, items, startNum, totalSlides) {
     const W = 1080, H = 1350;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
+    const slideCount = totalSlides || 1;
+    const isSingle = slideCount === 1;
 
     // Butter cream background
     ctx.fillStyle = '#FFF9E0';
     ctx.fillRect(0, 0, W, H);
 
-    // Sunny yellow top band
+    // Sunny yellow top band (slightly slimmer when 3 items + title share 1 card)
+    const bandH = isSingle ? 204 : 236;
+    const avatarY = Math.floor(bandH / 2);
+    const avatarR = isSingle ? 50 : 56;
     ctx.fillStyle = '#FBD900';
-    ctx.fillRect(0, 0, W, 248);
+    ctx.fillRect(0, 0, W, bandH);
 
     // Zebra circular avatar
     if (zebra) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(124, 124, 56, 0, Math.PI * 2);
+      ctx.arc(118, avatarY, avatarR, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(zebra, 68, 68, 112, 112);
+      ctx.drawImage(zebra, 118 - avatarR, avatarY - avatarR, avatarR * 2, avatarR * 2);
       ctx.restore();
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(124, 124, 56, 0, Math.PI * 2);
+      ctx.arc(118, avatarY, avatarR, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Header brand text
+    // Header brand text (vertically centered in yellow band)
     ctx.fillStyle = '#1F1C14';
-    ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('룩말영어', 206, 120);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '800 ' + (isSingle ? 44 : 46) + 'px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('룩말영어', 196, avatarY - 2);
     ctx.fillStyle = 'rgba(31,28,20,0.75)';
-    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('DAY ' + (data.day || 1) + ' · 오늘의 표현 + 예문', 206, 162);
+    ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('DAY ' + (data.day || 1) + ' · 오늘의 표현 + 예문', 196, avatarY + 36);
 
-    // Slide pill top-right (1/2 or 2/2)
-    const pillText = (slideIdx + 1) + ' / 2';
-    ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
-    const pw = ctx.measureText(pillText).width + 48;
-    roundRect(ctx, W - 64 - pw, 92, pw, 60, 30);
-    ctx.fillStyle = '#1F1C14';
-    ctx.fill();
-    ctx.fillStyle = '#FBD900';
-    ctx.fillText(pillText, W - 64 - pw + 24, 132);
-
-    // Story title on slide 1, subtle continuity header on slide 2
-    let cardTop = 286;
-    if (slideIdx === 0) {
+    // Slide pill top-right — ONLY shown when there are 2+ slides (no '1 / 2' on a single card)
+    if (slideCount > 1) {
+      const pillText = (slideIdx + 1) + ' / ' + slideCount;
+      ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
+      const pw = ctx.measureText(pillText).width + 48;
+      const py = avatarY - 30;
+      roundRect(ctx, W - 64 - pw, py, pw, 60, 30);
       ctx.fillStyle = '#1F1C14';
-      ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-      const titleLines = wrapLines(ctx, data.title || '', W - 128, 2);
-      let ty = 326;
-      titleLines.forEach(function (ln) {
-        ctx.fillText(ln, 64, ty);
-        ty += 56;
-      });
-      cardTop = ty + 18;
+      ctx.fill();
+      ctx.fillStyle = '#FBD900';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pillText, W - 64 - pw / 2, avatarY + 1);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
     }
 
-    // White rounded cards — one clean card per expression (2 on slide 1, 3 on slide 2)
-    const availH = H - cardTop - 118;
-    const gap = 24;
+    // Story title on slide 1
+    let cardTop = bandH + 36;
+    if (slideIdx === 0) {
+      ctx.fillStyle = '#1F1C14';
+      ctx.font = '800 42px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      const titleLines = wrapLines(ctx, data.title || '', W - 128, 2);
+      let ty = bandH + 68;
+      titleLines.forEach(function (ln) {
+        ctx.fillText(ln, 64, ty);
+        ty += 52;
+      });
+      cardTop = ty - 2;
+    }
+
+    // White rounded cards — guaranteed inner fit with balanced spacing
+    const footerSpace = 94;
+    const availH = H - cardTop - footerSpace;
+    const gap = isSingle ? 22 : 24;
     const eachH = Math.floor((availH - gap * (items.length - 1)) / Math.max(items.length, 1));
     const isTwo = items.length <= 2;
 
     items.forEach(function (v, idx) {
       const cy = cardTop + idx * (eachH + gap);
-      roundRect(ctx, 64, cy, W - 128, eachH, 32);
+      roundRect(ctx, 64, cy, W - 128, eachH, 30);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
 
-      const px = 104;
+      const px = 98;
       const num = startNum + idx;
+      const badgeSize = isTwo ? 48 : 44;
+      const badgeY = cy + (isTwo ? 30 : 22);
 
-      // Number badge
-      roundRect(ctx, px, cy + 32, 48, 48, 16);
+      // Number badge (perfectly centered digit)
+      roundRect(ctx, px, badgeY, badgeSize, badgeSize, 14);
       ctx.fillStyle = '#FBD900';
       ctx.fill();
       ctx.fillStyle = '#1F1C14';
-      ctx.font = '800 28px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(String(num), px + 16, cy + 66);
+      ctx.font = '800 ' + (isTwo ? 28 : 26) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), px + badgeSize / 2, badgeY + badgeSize / 2 + 1);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
 
       // Expression English + meaning
       ctx.fillStyle = '#1F1C14';
-      ctx.font = (isTwo ? '800 44px' : '800 38px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.fillText(String(v.en || ''), px + 68, cy + 64);
+      ctx.font = (isTwo ? '800 42px' : '800 36px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(String(v.en || ''), px + badgeSize + 18, badgeY + (isTwo ? 36 : 33));
 
       ctx.fillStyle = '#6E654E';
-      ctx.font = (isTwo ? '600 30px' : '600 26px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-      ctx.fillText(String(v.ko || ''), px + 68, cy + (isTwo ? 110 : 102));
+      ctx.font = (isTwo ? '600 28px' : '600 24px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      const koMeanMax = W - (px + badgeSize + 18) - 96;
+      const koMeanLine = wrapLines(ctx, String(v.ko || ''), koMeanMax, 1)[0] || '';
+      ctx.fillText(koMeanLine, px + badgeSize + 18, badgeY + (isTwo ? 78 : 66));
 
-      // Example box: Korean FIRST (for active recall), English passage sentence BELOW
+      // Example box: Korean FIRST, English passage sentence BELOW — auto-fit to box height
       if (v.example || v.exampleKo) {
         const bx = px;
-        const by = cy + (isTwo ? 148 : 126);
-        const bw = W - 208;
-        const bh = Math.max(96, eachH - (by - cy) - 28);
-        roundRect(ctx, bx, by, bw, bh, 20);
+        const by = badgeY + (isTwo ? 104 : 84);
+        const bw = W - px * 2;
+        const bh = Math.max(96, eachH - (by - cy) - 22);
+        roundRect(ctx, bx, by, bw, bh, 18);
         ctx.fillStyle = '#FFF9E0';
         ctx.fill();
 
-        let ey = by + (isTwo ? 54 : 44);
-        if (v.exampleKo) {
-          ctx.fillStyle = '#1F1C14';
-          ctx.font = (isTwo ? '700 30px' : '700 26px') + ' -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-          const koLines = wrapLines(ctx, String(v.exampleKo), bw - 48, 2);
-          koLines.forEach(function (ln) {
-            ctx.fillText(ln, bx + 24, ey);
-            ey += isTwo ? 42 : 34;
-          });
+        const padX = 22;
+        const maxW = bw - padX * 2;
+        let koSize = isTwo ? 28 : 23;
+        let exSize = isTwo ? 26 : 21;
+        let koLH = koSize + 9;
+        let exLH = exSize + 8;
+        let gapMid = isTwo ? 14 : 10;
+
+        let koLines = [];
+        let exLines = [];
+        for (let step = 0; step < 6; step++) {
+          koLH = koSize + 8;
+          exLH = exSize + 7;
+          ctx.font = '700 ' + koSize + 'px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          koLines = v.exampleKo ? wrapLines(ctx, String(v.exampleKo), maxW, 3) : [];
+          ctx.font = '600 ' + exSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          exLines = v.example ? wrapLines(ctx, String(v.example), maxW, 3) : [];
+          const needH = (koLines.length * koLH)
+            + (exLines.length * exLH)
+            + (koLines.length && exLines.length ? gapMid : 0);
+          if (needH <= bh - 26 || step === 5) break;
+          koSize -= 1.5;
+          exSize -= 1.5;
+          gapMid = Math.max(6, gapMid - 1);
         }
 
-        if (v.example) {
-          ctx.fillStyle = '#5A523E';
-          ctx.font = (isTwo ? '600 28px' : '600 24px') + ' -apple-system, BlinkMacSystemFont, sans-serif';
-          const exLines = wrapLines(ctx, String(v.example), bw - 48, 2);
-          let xy = ey + (isTwo ? 10 : 6);
-          exLines.forEach(function (ln) {
-            ctx.fillText(ln, bx + 24, xy);
-            xy += isTwo ? 38 : 31;
+        const totalTextH = (koLines.length * koLH)
+          + (exLines.length * exLH)
+          + (koLines.length && exLines.length ? gapMid : 0);
+        let curY = by + (bh - totalTextH) / 2;
+
+        ctx.textBaseline = 'top';
+        if (koLines.length) {
+          ctx.fillStyle = '#1F1C14';
+          ctx.font = '700 ' + koSize + 'px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          koLines.forEach(function (ln) {
+            ctx.fillText(ln, bx + padX, curY);
+            curY += koLH;
           });
         }
+        if (koLines.length && exLines.length) curY += gapMid;
+        if (exLines.length) {
+          ctx.fillStyle = '#5A523E';
+          ctx.font = '600 ' + exSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+          exLines.forEach(function (ln) {
+            ctx.fillText(ln, bx + padX, curY);
+            curY += exLH;
+          });
+        }
+        ctx.textBaseline = 'alphabetic';
       }
     });
 
     // Footer handle + direct listen URL
     ctx.fillStyle = '#1F1C14';
-    ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-    ctx.fillText('@lookmal_english', 64, H - 56);
+    ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    ctx.fillText('@lookmal_english', 64, H - 46);
     ctx.fillStyle = '#6E654E';
     ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif';
     const footR = '🎧 jisun0914-dotcom.github.io/daily-english-reading';
-    ctx.fillText(footR, W - 64 - ctx.measureText(footR).width, H - 56);
+    ctx.fillText(footR, W - 64 - ctx.measureText(footR).width, H - 46);
 
     return canvas.toDataURL('image/png');
   }
@@ -2034,13 +2085,13 @@
     const zebra = await loadZebraImg();
     const vocab = (data.vocab || []).slice(0, 5);
     if (vocab.length <= 3) {
-      instaSlides = [drawInstaSlide(zebra, 0, vocab, 1)];
+      instaSlides = [drawInstaSlide(zebra, 0, vocab, 1, 1)];
       instaTab1.textContent = '1장 (1~' + vocab.length + '번)';
       instaTab2.hidden = true;
     } else {
       instaSlides = [
-        drawInstaSlide(zebra, 0, vocab.slice(0, 2), 1),
-        drawInstaSlide(zebra, 1, vocab.slice(2, 5), 3)
+        drawInstaSlide(zebra, 0, vocab.slice(0, 2), 1, 2),
+        drawInstaSlide(zebra, 1, vocab.slice(2, 5), 3, 2)
       ];
       instaTab1.textContent = '1장 (1~2번)';
       instaTab2.hidden = false;
