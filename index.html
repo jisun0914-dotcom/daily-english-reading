@@ -351,6 +351,26 @@
     line-height: 1.45;
     color: var(--quiet);
   }
+  .vocab-ex {
+    margin-top: 4px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .vocab-ex-en {
+    font-size: 13.5px;
+    line-height: 1.45;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .vocab-ex-ko {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
 
   /* Action */
   .cta {
@@ -1176,6 +1196,23 @@
       ko.className = 'vocab-ko';
       ko.textContent = v.ko;
       item.append(en, ko);
+      if (v.example || v.exampleKo) {
+        const ex = document.createElement('div');
+        ex.className = 'vocab-ex';
+        if (v.example) {
+          const exEn = document.createElement('span');
+          exEn.className = 'vocab-ex-en';
+          exEn.textContent = v.example;
+          ex.appendChild(exEn);
+        }
+        if (v.exampleKo) {
+          const exKo = document.createElement('span');
+          exKo.className = 'vocab-ex-ko';
+          exKo.textContent = v.exampleKo;
+          ex.appendChild(exKo);
+        }
+        item.appendChild(ex);
+      }
       return item;
     }));
 
