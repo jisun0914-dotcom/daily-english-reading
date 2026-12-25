@@ -393,7 +393,7 @@ async function handleWrite(
 
   let result = await callGemini(apiKey, WRITE_SYSTEM, base, WRITE_SCHEMA, {
     temperature: 0.4,
-    maxOutputTokens: 800,
+    maxOutputTokens: 2048,
   });
   if (!result.ok) {
     const status = result.status === 429 ? 429 : 502;
@@ -435,7 +435,7 @@ async function handleWrite(
     ].join("\n");
     const retry = await callGemini(apiKey, WRITE_SYSTEM, retryUser, WRITE_SCHEMA, {
       temperature: 0.3,
-      maxOutputTokens: 800,
+      maxOutputTokens: 2048,
     });
     if (retry.ok) {
       const second = readWriteReply(geminiText(retry.payload));
@@ -478,7 +478,7 @@ async function handleAsk(
 
   const result = await callGemini(apiKey, ASK_SYSTEM, user, ASK_SCHEMA, {
     temperature: 0.5,
-    maxOutputTokens: 700,
+    maxOutputTokens: 2048,
   });
   if (!result.ok) {
     const status = result.status === 429 ? 429 : 502;
@@ -490,15 +490,26 @@ async function handleAsk(
   }
 
   let parsed: { answer?: unknown } = {};
+  const rawAskText = geminiText(result.payload) || "";
   try {
-    parsed = JSON.parse(geminiText(result.payload) || "{}");
+    parsed = JSON.parse(rawAskText || "{}");
   } catch (_e) {
     parsed = {};
   }
   let answer = multiLineClip(parsed.answer, 700);
   if (!answer) {
-    // JSON이 깨졌으면 일반 텍스트로라도 읽어 봅니다.
-    answer = multiLineClip(geminiText(result.payload), 700);
+    // JSON이 중간에 잘렸다면 "answer": "..." 부분만 안전하게 뽑아내고, 중괄호 원문은 노출하지 않습니다.
+    const partial = rawAskText.match(/"answer"\s*:\s*"([\s\S]*)/);
+    if (partial) {
+      const cleaned = partial[1]
+        .replace(/"\s*}?\s*$/, "")
+        .replace(/\\n/g, "\n")
+        .replace(/\\"/g, '"')
+        .replace(/\\\\/g, "\\");
+      answer = multiLineClip(cleaned, 700);
+    } else if (!/^\s*[{[]/.test(rawAskText)) {
+      answer = multiLineClip(rawAskText, 700);
+    }
   }
   if (!answer) return json({ ok: false, error: "AI 답변이 비어 있어요. 다시 물어봐 주세요." }, 502, cors);
 
