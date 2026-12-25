@@ -2015,17 +2015,17 @@
       ctx.font = '800 ' + enSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillText(String(v.en || ''), px + badgeSize + 20, badgeY + badgeSize - 6);
 
-      // Korean meaning
+      // Korean meaning (generous gap below descenders like g/y/p)
       const koMeanSize = isTwo ? 36 : 33;
       ctx.fillStyle = '#6E654E';
       ctx.font = '600 ' + koMeanSize + 'px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
       const koMeanMax = W - (px + badgeSize + 20) - sidePad - 32;
       const koMeanLine = wrapLines(ctx, String(v.ko || ''), koMeanMax, 1)[0] || '';
-      ctx.fillText(koMeanLine, px + badgeSize + 20, badgeY + badgeSize + (isTwo ? 46 : 42));
+      ctx.fillText(koMeanLine, px + badgeSize + 20, badgeY + badgeSize + (isTwo ? 60 : 56));
 
       // Simple hairline divider (no nested box!)
       if (v.example || v.exampleKo) {
-        const divY = badgeY + badgeSize + (isTwo ? 78 : 70);
+        const divY = badgeY + badgeSize + (isTwo ? 94 : 86);
         ctx.fillStyle = '#EFE7C8';
         ctx.fillRect(px, divY, maxW, 2);
 
