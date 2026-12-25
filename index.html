@@ -885,9 +885,10 @@
             <span id="playLabel">듣기</span>
           </button>
           <div class="speeds" role="group" aria-label="재생 속도">
-            <button type="button" class="speed-btn" data-rate="0.8">0.8x</button>
+            <button type="button" class="speed-btn" data-rate="0.7">0.7x</button>
             <button type="button" class="speed-btn active" data-rate="1">1x</button>
-            <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+            <button type="button" class="speed-btn" data-rate="1.25">1.25x</button>
+            <button type="button" class="speed-btn" data-rate="1.5">1.5x</button>
           </div>
         </div>
         <div class="progress-row">
@@ -1270,7 +1271,11 @@
     }
   });
 
-  audio.addEventListener('play', function () { setPlaying(true); });
+  audio.addEventListener('play', function () {
+    audio.defaultPlaybackRate = currentRate;
+    audio.playbackRate = currentRate;
+    setPlaying(true);
+  });
   audio.addEventListener('pause', function () { setPlaying(false); });
   audio.addEventListener('ended', function () {
     setPlaying(false);
@@ -1292,6 +1297,7 @@
   speedBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       currentRate = Number(btn.dataset.rate);
+      audio.defaultPlaybackRate = currentRate;
       audio.playbackRate = currentRate;
       speedBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
     });
