@@ -1,39 +1,39 @@
 {
-  "day": 4,
-  "date": "2026-12-25",
+  "day": 5,
+  "date": "2026-12-27",
   "category": "문화·역사",
   "level": "A2~B1",
-  "title": "How Rudolph Became a Christmas Star",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day4.mp3",
-  "durationSeconds": 123,
+  "title": "How the Croissant Got Its Crescent Shape",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day5.mp3",
+  "durationSeconds": 118,
   "paragraphs": [
-    "In 1939, a writer named Robert L. May worked at a large store in Chicago. His boss asked him to write a free Christmas book for kids. At that time, Robert's family had to go through a very difficult year because his wife was sick.",
-    "Robert still wanted to cheer up his young daughter, Barbara. He created a little reindeer with a bright red nose. At first, the other reindeer laughed at Rudolph, and he tried hard to fit in. However, on a foggy Christmas Eve, Santa needed Rudolph's bright nose to lead his sleigh safely through the night.",
-    "The store gave away more than two million copies of the book that year. Later, Robert's brother-in-law wrote a fun song about the little reindeer, and kids everywhere began to sing it every December. Even today, people smile when they hear Rudolph's name. A quiet father's love created one of the warmest characters of Christmas."
+    "Most people think the croissant is a classic French bread. However, its story actually begins in Austria. According to a famous legend from 1683, bakers in Vienna worked late every night to prepare fresh bread for the morning.",
+    "One quiet night, those bakers heard strange sounds under the ground. They quickly ran to find out what was happening. Enemy soldiers were secretly digging a tunnel beneath the city wall. The bakers rushed to wake up the sleeping guards, and the city was saved before sunrise.",
+    "To celebrate their victory, the bakers made a curved bread shaped like a crescent moon. Years later, that sweet bread moved to Paris, where French bakers added more butter and made it light and flaky. Today, millions of people enjoy a warm croissant every morning. Even if the story is partly a legend, everyone loves knowing where this famous shape may come from."
   ],
   "translation": [
-    "1939년에 로버트 L. 메이라는 작가가 시카고의 한 큰 상점에서 일하고 있었습니다. 그의 상사는 아이들을 위한 무료 크리스마스 책을 써 달라고 부탁했습니다. 그때 로버트의 가족은 아내가 아파서 매우 힘든 한 해를 겪어야 했습니다.",
-    "로버트는 그래도 어린 딸 바버라에게 힘을 내게 해 주고 싶었습니다. 그는 밝게 빛나는 빨간 코를 가진 작은 순록을 만들어 냈습니다. 처음에는 다른 순록들이 루돌프를 비웃었고, 루돌프는 그들과 어울리려고 애썼습니다. 하지만 안개가 낀 크리스마스이브에, 산타는 썰매를 밤새 안전하게 이끌어 줄 루돌프의 밝은 코가 필요했습니다.",
-    "그 상점은 그해에 그 책을 200만 부 넘게 무료로 나누어 주었습니다. 나중에 로버트의 매제는 이 작은 순록에 관한 신나는 노래를 만들었고, 전 세계 아이들이 매년 12월마다 그 노래를 부르기 시작했습니다. 오늘날에도 사람들은 루돌프의 이름을 들으면 미소를 짓습니다. 한 아버지의 조용한 사랑이 크리스마스에서 가장 따뜻한 캐릭터 중 하나를 만들어 낸 것입니다."
+    "대부분의 사람은 크루아상을 전형적인 프랑스 빵이라고 생각합니다. 하지만 그 이야기는 사실 오스트리아에서 시작됩니다. 1683년의 유명한 전설에 따르면, 빈의 제빵사들은 아침에 낼 신선한 빵을 준비하려고 매일 밤늦게까지 일했습니다.",
+    "어느 조용한 밤, 그 제빵사들은 땅 아래에서 이상한 소리를 들었습니다. 그들은 무슨 일이 일어나고 있는지 알아내려고 재빨리 달려갔습니다. 적군 병사들이 성벽 아래로 몰래 땅굴을 파고 있었습니다. 제빵사들은 자고 있던 경비병들을 깨우러 서둘러 달려갔고, 도시는 해가 뜨기 전에 구해졌습니다.",
+    "승리를 기념하기 위해 제빵사들은 초승달 모양으로 휘어진 빵을 만들었습니다. 수년 뒤 그 달콤한 빵은 파리로 전해졌고, 프랑스 제빵사들이 버터를 더 넣어 가볍고 바삭한 결로 만들었습니다. 오늘날 수백만 명의 사람들이 매일 아침 따뜻한 크루아상을 즐깁니다. 이야기의 일부가 전설일지라도, 이 유명한 모양이 어디에서 왔을지 알게 되는 건 누구나 좋아하는 일입니다."
   ],
   "vocab": [
     {
-      "en": "go through",
-      "ko": "(힘든 시기·일을) 겪다 (과거형 went through)",
-      "example": "He went through a very hard year.",
-      "exampleKo": "그는 매우 힘든 한 해를 겪었어요."
+      "en": "find out",
+      "ko": "알아내다 (과거형 found out)",
+      "example": "They ran to find out quickly.",
+      "exampleKo": "그들은 빨리 알아내려고 달려갔어요."
     },
     {
-      "en": "cheer up",
-      "ko": "기운을 내다 · 기운 나게 하다",
-      "example": "This story can cheer up many kids.",
-      "exampleKo": "이 이야기는 많은 아이들에게 힘을 줄 수 있어요."
+      "en": "wake up",
+      "ko": "깨우다 · 일어나다 (과거형 woke up)",
+      "example": "The loud alarm woke up everyone.",
+      "exampleKo": "시끄러운 알람이 모두를 깨웠어요."
     },
     {
-      "en": "fit in",
-      "ko": "어울리다 · 자연스럽게 섞이다",
-      "example": "He just wanted to fit in easily.",
-      "exampleKo": "그는 그저 쉽게 어울리고 싶었어요."
+      "en": "come from",
+      "ko": "~에서 유래하다 · 오다 (과거형 came from)",
+      "example": "This sweet bread comes from Austria.",
+      "exampleKo": "이 달콤한 빵은 오스트리아에서 왔어요."
     }
   ]
 }
