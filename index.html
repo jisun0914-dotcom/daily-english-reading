@@ -18,6 +18,7 @@
     --on-key: #1F1C14;
     --track: #EBDFA8;
     --sk: #F4EBC4;
+    --tap-hl: #FFF3A1;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -31,6 +32,7 @@
       --on-key: #1F1C14;
       --track: rgb(251 217 0 / .24);
       --sk: #2F2B20;
+      --tap-hl: rgb(251 217 0 / .34);
     }
   }
 
@@ -849,6 +851,125 @@
   }
   .chat-send:disabled { opacity: .32; cursor: default; }
   .chat-send:active:not(:disabled) { transform: scale(.95); }
+  /* Word tap → meaning card */
+  .passage .w,
+  .title .w {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    padding: 3px 2px;
+    margin: -3px -2px;
+    border-radius: 5px;
+    transition: background-color 120ms ease-out;
+  }
+  .passage .w:active,
+  .title .w:active { background: rgb(251 217 0 / .28); }
+  .w.sel { background: var(--tap-hl); }
+  .passage .kw {
+    border-radius: 5px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .passage .kw.sel { background: var(--tap-hl); }
+  .passage .kw.sel .w { background: transparent; }
+
+  .word-card {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--chat-form-h, 76px) + 8px);
+    z-index: 40;
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 6px 12px 16px;
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: 0 8px 26px rgb(80 64 10 / .20), 0 0 0 1px var(--track);
+    animation: wordCardIn 160ms ease-out;
+  }
+  @keyframes wordCardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .word-card-body { flex: 1; min-width: 0; }
+  .word-card-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .word-card-en {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .word-card-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .word-card-ko {
+    margin: 3px 0 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .word-card-ko.pending { color: var(--quiet); font-weight: 400; }
+  .word-card-note {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    color: var(--faint);
+  }
+  .word-card-ask {
+    appearance: none;
+    border: 0;
+    margin-top: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .word-card-ask:active { transform: scale(.97); }
+  .word-card-close {
+    appearance: none;
+    border: 0;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
+  }
+  .word-card-close:active { background: var(--fill); transform: scale(.94); }
+
 </style>
 </head>
 <body>
@@ -935,6 +1056,19 @@
     </button>
   </div>
 </form>
+
+<div class="word-card" id="wordCard" hidden role="status" aria-live="polite">
+  <div class="word-card-body">
+    <div class="word-card-head">
+      <span class="word-card-en" id="wordEn"></span>
+      <span class="word-card-badge" id="wordBadge" hidden>핵심 표현</span>
+    </div>
+    <p class="word-card-ko" id="wordKo" hidden></p>
+    <p class="word-card-note" id="wordNote" hidden></p>
+    <button type="button" class="word-card-ask" id="wordAsk" hidden>궁금한 걸 적어 주세요 →</button>
+  </div>
+  <button type="button" class="word-card-close" id="wordClose" aria-label="뜻 카드 닫기">×</button>
+</div>
 
 <div class="insta-modal" id="instaModal" hidden role="dialog" aria-modal="true" aria-label="인스타그램 카드 미리보기">
   <div class="insta-sheet">
@@ -1043,96 +1177,6 @@
     });
   }
 
-  function verbFormsPattern(word) {
-    const w = word.toLowerCase();
-    const irreg = {
-      come: 'come|comes|came|coming',
-      become: 'become|becomes|became|becoming',
-      make: 'make|makes|made|making',
-      take: 'take|takes|took|taken|taking',
-      give: 'give|gives|gave|given|giving',
-      get: 'get|gets|got|gotten|getting',
-      go: 'go|goes|went|gone|going',
-      have: 'have|has|had|having',
-      find: 'find|finds|found|finding',
-      keep: 'keep|keeps|kept|keeping',
-      bring: 'bring|brings|brought|bringing',
-      think: 'think|thinks|thought|thinking',
-      begin: 'begin|begins|began|begun|beginning',
-      start: 'start|starts|started|starting',
-      pay: 'pay|pays|paid|paying',
-      spend: 'spend|spends|spent|spending',
-      build: 'build|builds|built|building',
-      feel: 'feel|feels|felt|feeling',
-      say: 'say|says|said|saying',
-      see: 'see|sees|saw|seen|seeing',
-      run: 'run|runs|ran|running',
-      share: 'share|shares|shared|sharing',
-      turn: 'turn|turns|turned|turning',
-      focus: 'focus|focuses|focused|focusing',
-      help: 'help|helps|helped|helping',
-      change: 'change|changes|changed|changing',
-      stay: 'stay|stays|stayed|staying',
-      lead: 'lead|leads|led|leading',
-      leave: 'leave|leaves|left|leaving',
-      hold: 'hold|holds|held|holding',
-      grow: 'grow|grows|grew|grown|growing',
-      write: 'write|writes|wrote|written|writing',
-      read: 'read|reads|reading',
-      know: 'know|knows|knew|known|knowing'
-    };
-    if (irreg[w]) return '(?:' + irreg[w] + ')';
-    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (w.length >= 3 && /^[a-z]+$/.test(w)) {
-      const stemE = w.endsWith('e') ? w.slice(0, -1) : w;
-      return '(?:' + esc + '|' + stemE + 'ed|' + stemE + 'es|' + esc + 's|' + stemE + 'ing)';
-    }
-    return esc;
-  }
-
-  function buildVocabPatterns(vocabList) {
-    const items = [];
-    vocabList.forEach(function (v, idx) {
-      if (!v || !v.en) return;
-      let raw = String(v.en).replace(/~ing\b/gi, '__ING__').replace(/~/g, '').replace(/\s+/g, ' ').trim();
-      raw = raw.replace(/\s+[A-Z]$/, '').trim();
-      if (!raw) return;
-      const tokens = raw.split(/\s+/);
-      const parts = tokens.map(function (tok, i) {
-        if (tok === '__ING__') return '[A-Za-z]+ing';
-        if (/^[A-Z]$/.test(tok)) return '(?:[A-Za-z\'-]+\\s+){0,3}[A-Za-z\'-]+';
-        if (i === 0 && /^[a-z]+$/i.test(tok) && tok.length >= 3) return verbFormsPattern(tok);
-        return tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      });
-      items.push({ idx: idx, pat: parts.join('\\s+') });
-    });
-    items.sort(function (a, b) { return b.pat.length - a.pat.length; });
-    return items;
-  }
-
-  function buildHighlightedParagraph(text, vocabList) {
-    const p = document.createElement('p');
-    const items = buildVocabPatterns(vocabList);
-    if (!items.length) {
-      p.textContent = text;
-      return p;
-    }
-    const re = new RegExp('\\b(' + items.map(function (it) { return it.pat; }).join('|') + ')\\b', 'gi');
-    p.innerHTML = escHtml(text).replace(re, function (match) {
-      let hitIdx = -1;
-      for (let i = 0; i < items.length; i++) {
-        if (new RegExp('^' + items[i].pat + '$', 'i').test(match)) {
-          hitIdx = items[i].idx;
-          break;
-        }
-      }
-      return hitIdx >= 0
-        ? '<strong class="kw" data-kw="' + hitIdx + '">' + match + '</strong>'
-        : '<strong class="kw">' + match + '</strong>';
-    });
-    return p;
-  }
-
   function jumpToPassageKeyword(idx) {
     const passage = document.getElementById('passage');
     if (!passage) return;
@@ -1148,10 +1192,11 @@
 
   function render(d) {
     data = d;
+    hideWordCard();
     document.title = 'Day ' + d.day + ' · 룩말영어';
     headTitle.textContent = 'Day ' + d.day + ' · 룩말영어';
     headMeta.textContent = [d.level, d.category].filter(Boolean).join(' · ');
-    document.getElementById('title').textContent = d.title;
+    renderTitleWords(d.title);
 
     const passage = document.getElementById('passage');
     const rawVocabList = Array.isArray(d.vocab) ? d.vocab : [];
@@ -2210,6 +2255,1211 @@
       }
     } catch (e) {}
   })();
+
+  /* ---------------- 단어 탭 → 뜻 카드: 공통 사전·어형 추론·토큰화 ---------------- */
+  /* 기본형 기준 빈출 단어 사전. Day 5 본문 단어 전체 + 흔한 단어를 담아 두어
+     대부분의 단어가 오프라인에서 0ms로 뜻을 보여 준다. 새 Day에서도 그대로 동작한다. */
+  const WORD_DICT = {
+    // 관사 · 대명사 · 지시어
+    a: '하나의, 어떤 (관사)',
+    an: '하나의, 어떤 (관사)',
+    the: '그 (정관사)',
+    i: '나는, 내가',
+    you: '너는, 당신은; 너를',
+    he: '그는, 그가',
+    she: '그녀는, 그녀가',
+    it: '그것, 그것을',
+    we: '우리는, 우리가',
+    they: '그들은, 그들이',
+    me: '나를, 나에게',
+    him: '그를, 그에게',
+    her: '그녀를, 그녀에게; 그녀의',
+    us: '우리를, 우리에게',
+    them: '그들을, 그들에게',
+    my: '나의',
+    your: '너의, 당신의',
+    his: '그의',
+    our: '우리의',
+    their: '그들의',
+    its: '그것의',
+    this: '이, 이것',
+    that: '그, 저; ~라는 것',
+    these: '이것들, 이',
+    those: '저것들, 그',
+    who: '누가, 누구',
+    whom: '누구를, 누구에게',
+    whose: '누구의',
+    which: '어느 것, 어떤',
+    what: '무엇, 어떤 것',
+    where: '어디에, ~하는 곳',
+    when: '언제, ~할 때',
+    why: '왜, 이유',
+    how: '어떻게, 얼마나',
+    everyone: '모두, 모든 사람',
+    everybody: '모두, 모든 사람',
+    someone: '누군가',
+    somebody: '누군가',
+    anyone: '누구든, 아무나',
+    nobody: '아무도 ~않다',
+    something: '무언가, 어떤 것',
+    anything: '무엇이든, 아무것도',
+    nothing: '아무것도 ~않다',
+    everything: '모든 것',
+    themselves: '그들 자신',
+    itself: '그것 자체',
+    himself: '그 자신',
+    herself: '그녀 자신',
+    yourself: '너 자신',
+    myself: '나 자신',
+    ourselves: '우리 자신',
+
+    // be · 조동사
+    be: '~이다, 있다 (be동사)',
+    am: '~이다 (1인칭 현재형)',
+    is: '~이다 (~이다의 현재형)',
+    are: '~이다 (~이다의 복수 현재형)',
+    was: '~이었다 (~이다의 과거형)',
+    were: '~이었다 (~이다의 복수 과거형)',
+    been: '~이었던 (be의 과거분사)',
+    being: '~하는 중인, 존재',
+    have: '가지다; ~했다 (현재완료)',
+    has: '가지다 (3인칭 단수)',
+    had: '가졌다 (have의 과거형)',
+    do: '하다',
+    does: '하다 (3인칭 단수)',
+    did: '했다 (do의 과거형)',
+    done: '다 한, 끝난',
+    will: '~할 것이다',
+    would: '~할 것이다 (과거·추측)',
+    can: '~할 수 있다',
+    could: '~할 수 있었다; ~일 수도 있다',
+    may: '~일지도 모른다, ~할 수 있다',
+    might: '~일지도 모른다',
+    must: '~해야 한다, 틀림없다',
+    should: '~해야 한다',
+    shall: '~할 것이다',
+    "it's": '그것은 ~이다 (it is)',
+    "that's": '그것은 ~이다 (that is)',
+    "there's": '~이 있다 (there is)',
+    "they're": '그들은 ~이다 (they are)',
+    "we're": '우리는 ~이다 (we are)',
+    "you're": '너는 ~이다 (you are)',
+    "i'm": '나는 ~이다 (I am)',
+    "he's": '그는 ~이다 (he is)',
+    "she's": '그녀는 ~이다 (she is)',
+    "who's": '누가 ~인가 (who is)',
+    "what's": '무엇인가 (what is)',
+    "here's": '여기 ~이 있다 (here is)',
+    "don't": '~하지 마라, ~하지 않다',
+    "doesn't": '~하지 않는다',
+    "didn't": '~하지 않았다',
+    "isn't": '~이 아니다',
+    "aren't": '~이 아니다',
+    "wasn't": '~이 아니었다',
+    "weren't": '~이 아니었다',
+    "can't": '~할 수 없다',
+    "couldn't": '~할 수 없었다',
+    "won't": '~하지 않을 것이다',
+    "wouldn't": '~하지 않을 것이다',
+    "shouldn't": '~해서는 안 된다',
+    "hasn't": '~하지 않았다',
+    "haven't": '~하지 않았다',
+    "hadn't": '~하지 않았었다',
+    "let's": '~하자',
+
+    // 수량 · 한정사
+    one: '하나, 한; 어떤',
+    two: '둘, 두',
+    three: '셋, 세',
+    four: '넷, 네',
+    five: '다섯, 다섯 개',
+    first: '첫 번째의, 처음',
+    second: '두 번째의, 둘째; (시간) 초',
+    third: '세 번째의, 셋째',
+    many: '많은',
+    much: '많은, 많이',
+    more: '더 많은, 더',
+    most: '가장 많은, 대부분의',
+    some: '몇몇의, 약간의',
+    any: '어떤, 아무',
+    all: '모든, 전부',
+    every: '매, 모든',
+    each: '각각의',
+    both: '둘 다',
+    few: '거의 없는, 몇 안 되는',
+    little: '작은; 거의 없는',
+    several: '여러 개의',
+    other: '다른, 다른 것',
+    another: '또 다른, 하나 더',
+    such: '그러한, 이런',
+    own: '자신의',
+    same: '같은',
+    million: '백만 (millions of: 수백만의)',
+    thousand: '천',
+    hundred: '백',
+    billion: '십억',
+    half: '절반, 반',
+    enough: '충분한, 충분히',
+
+    // 전치사 · 접속사 · 부사 · 형용사
+    in: '~안에, ~에서',
+    on: '~위에, ~에',
+    at: '~에, ~에서',
+    to: '~에게, ~로; ~하기 위해',
+    for: '~를 위해, ~동안',
+    from: '~에서, ~로부터',
+    of: '~의',
+    with: '~와 함께, ~을 가진',
+    without: '~없이',
+    by: '~에 의해, ~옆에',
+    about: '~에 대해, 약',
+    into: '~안으로',
+    onto: '~위로',
+    over: '~위에, ~너머',
+    under: '~아래에, ~밑에',
+    beneath: '~아래에, 밑에',
+    above: '~위에',
+    below: '~아래에',
+    between: '~사이에',
+    among: '~사이에 (여럿 중)',
+    through: '~을 통해, ~을 가로질러',
+    across: '~을 가로질러, 건너편에',
+    along: '~을 따라',
+    around: '~주위에, 대략',
+    behind: '~뒤에',
+    before: '~전에, ~앞에',
+    after: '~후에, ~뒤에',
+    during: '~동안',
+    until: '~까지',
+    since: '~이래로, ~이후',
+    while: '~하는 동안',
+    as: '~처럼; ~로서; ~할 때',
+    like: '~처럼, ~같이; 좋아하다',
+    than: '~보다',
+    and: '그리고, ~와',
+    but: '하지만, 그러나',
+    or: '또는, 혹은',
+    so: '그래서; 너무',
+    because: '왜냐하면, ~때문에',
+    if: '만약 ~라면',
+    though: '비록 ~일지라도',
+    although: '비록 ~일지라도',
+    however: '하지만, 그러나',
+    therefore: '따라서, 그러므로',
+    also: '또한, 역시',
+    too: '또한; 너무',
+    only: '오직, 단지',
+    just: '단지, 방금, 막',
+    even: '심지어, ~조차',
+    still: '아직, 여전히',
+    already: '이미, 벌써',
+    yet: '아직; 그러나',
+    again: '다시',
+    always: '항상, 늘',
+    usually: '보통',
+    often: '자주',
+    sometimes: '때때로',
+    never: '결코 ~않다, 한 번도 ~않다',
+    now: '지금',
+    then: '그때, 그다음',
+    here: '여기에',
+    there: '거기에, 그곳에',
+    very: '매우, 아주',
+    really: '정말, 실제로',
+    quite: '꽤, 상당히',
+    almost: '거의',
+    together: '함께',
+    soon: '곧',
+    later: '나중에, 후에',
+    today: '오늘',
+    yesterday: '어제',
+    tomorrow: '내일',
+    ago: '~전에',
+    once: '한 번, 한때',
+    twice: '두 번',
+    well: '잘; 음',
+    away: '멀리, 떨어져',
+    back: '뒤로, 다시',
+    down: '아래로, 내려',
+    up: '위로, 올라',
+    out: '밖으로, 밖에',
+    off: '떨어져, 꺼진',
+    not: '~않다',
+    no: '아니오, 어떤 ~도 없는',
+    yes: '네, 예',
+    please: '제발, 부디',
+    according: '~에 따르면 (according to)',
+    maybe: '아마도',
+    perhaps: '아마도',
+    actually: '사실은, 실제로',
+    especially: '특히',
+    finally: '마침내, 결국',
+    suddenly: '갑자기',
+    quickly: '빠르게, 재빨리',
+    slowly: '천천히',
+    quietly: '조용히',
+    carefully: '조심스럽게',
+    secretly: '몰래, 비밀리에',
+    partly: '부분적으로, 일부는',
+    whole: '전체의, 온전한',
+    main: '주요한, 가장 큰',
+    certain: '어떤, 확실한',
+    different: '다른, 다양한',
+    important: '중요한',
+    famous: '유명한',
+    popular: '인기 있는',
+    special: '특별한',
+    common: '흔한, 일반적인',
+    ancient: '고대의, 아주 오래된',
+    modern: '현대의, 현대적인',
+    traditional: '전통적인',
+    national: '국가의, 국가적인',
+    local: '지역의, 현지의',
+    global: '세계적인, 전 세계의',
+    public: '공공의, 대중의',
+    simple: '간단한, 단순한',
+    easy: '쉬운',
+    hard: '어려운, 단단한',
+    difficult: '어려운',
+    big: '큰',
+    large: '큰, 넓은',
+    small: '작은',
+    long: '긴, 오래된',
+    short: '짧은',
+    high: '높은',
+    low: '낮은',
+    new: '새로운, 새',
+    old: '오래된, 늙은',
+    young: '어린, 젊은',
+    good: '좋은',
+    bad: '나쁜',
+    great: '훌륭한, 큰',
+    best: '가장 좋은, 최고의',
+    better: '더 좋은, 더 나은',
+    warm: '따뜻한',
+    cold: '차가운, 추운',
+    hot: '뜨거운, 더운',
+    fresh: '신선한, 갓 만든',
+    sweet: '달콤한',
+    sour: '신, 시큼한',
+    salty: '짠',
+    delicious: '맛있는',
+    beautiful: '아름다운',
+    strange: '이상한, 낯선',
+    quiet: '조용한',
+    loud: '큰 소리의, 시끄러운',
+    dark: '어두운',
+    bright: '밝은',
+    light: '가벼운; 빛',
+    heavy: '무거운',
+    fast: '빠른, 빠르게',
+    quick: '빠른, 재빠른',
+    slow: '느린',
+    early: '일찍, 이른',
+    late: '늦게, 늦은',
+    free: '무료의, 자유로운',
+    full: '가득 찬, 전체의',
+    empty: '빈, 비어 있는',
+    closed: '닫힌',
+    true: '사실인, 진짜의',
+    false: '거짓의',
+    real: '진짜의, 실제의',
+    sure: '확실한',
+    possible: '가능한',
+    ready: '준비된',
+    busy: '바쁜',
+    safe: '안전한',
+    dangerous: '위험한',
+    rich: '부유한, 풍부한',
+    poor: '가난한',
+    clean: '깨끗한, 청소하다',
+    dirty: '더러운',
+    strong: '강한',
+    weak: '약한',
+    wide: '넓은',
+    narrow: '좁은',
+    deep: '깊은',
+    flat: '평평한, 납작한',
+    round: '둥근',
+    curved: '굽은, 휘어진',
+    curve: '곡선, 굽다',
+    shaped: '~ 모양인, 모양이 만들어진',
+    flaky: '바삭바삭 결이 나는, 층층이 부서지는',
+    classic: '전형적인, 고전적인',
+    french: '프랑스의, 프랑스어',
+
+    // 명사
+    people: '사람들',
+    person: '사람',
+    man: '남자, 사람',
+    woman: '여자, 여성',
+    child: '아이, 어린이',
+    children: '아이들',
+    kid: '아이',
+    family: '가족',
+    friend: '친구',
+    neighbor: '이웃',
+    world: '세계, 세상',
+    life: '삶, 인생, 생명',
+    time: '시간, 때',
+    day: '날, 하루, 낮',
+    night: '밤, 저녁',
+    morning: '아침',
+    afternoon: '오후',
+    evening: '저녁',
+    week: '주, 일주일',
+    month: '달, 월',
+    year: '해, 년',
+    hour: '시간 (한 시간)',
+    minute: '분; 잠깐',
+    moment: '순간, 잠깐',
+    way: '길, 방법',
+    thing: '것, 물건, 일',
+    place: '장소, 곳',
+    home: '집, 고향',
+    house: '집, 건물',
+    school: '학교',
+    city: '도시',
+    town: '마을, 소도시',
+    village: '마을',
+    country: '나라, 국가; 시골',
+    map: '지도',
+    road: '길, 도로',
+    street: '거리, 길',
+    wall: '벽, 성벽',
+    ground: '땅, 지면',
+    tunnel: '터널, 땅굴',
+    bridge: '다리, 교량',
+    castle: '성, 성채',
+    palace: '궁전',
+    garden: '정원, 뜰',
+    park: '공원',
+    river: '강',
+    sea: '바다',
+    ocean: '대양, 바다',
+    mountain: '산',
+    island: '섬',
+    forest: '숲',
+    tree: '나무',
+    flower: '꽃',
+    plant: '식물, 공장',
+    animal: '동물',
+    bird: '새',
+    fish: '물고기, 생선',
+    horse: '말',
+    dog: '개',
+    cat: '고양이',
+    sky: '하늘',
+    sun: '태양, 해',
+    moon: '달',
+    star: '별, 스타',
+    sunrise: '일출, 해 뜰 무렵',
+    sunset: '일몰, 해 질 무렵',
+    rain: '비',
+    snow: '눈',
+    wind: '바람',
+    fire: '불, 화재',
+    earth: '지구, 땅',
+    nature: '자연',
+    weather: '날씨',
+    water: '물',
+    food: '음식, 먹거리',
+    meal: '끼니, 식사',
+    breakfast: '아침 식사',
+    lunch: '점심 식사',
+    dinner: '저녁 식사',
+    bread: '빵',
+    croissant: '크루아상 (초승달 모양의 프랑스 빵)',
+    butter: '버터',
+    cheese: '치즈',
+    egg: '달걀, 알',
+    milk: '우유',
+    coffee: '커피',
+    tea: '차',
+    sugar: '설탕',
+    salt: '소금',
+    rice: '쌀, 밥',
+    meat: '고기',
+    fruit: '과일',
+    apple: '사과',
+    cake: '케이크',
+    cookie: '쿠키, 과자',
+    chocolate: '초콜릿',
+    dish: '접시, 요리',
+    kitchen: '부엌',
+    room: '방, 공간',
+    door: '문',
+    window: '창문, 창',
+    table: '탁자, 표',
+    chair: '의자',
+    bed: '침대',
+    floor: '바닥, 층',
+    money: '돈',
+    price: '가격',
+    cost: '비용, ~이 들다',
+    market: '시장',
+    shop: '가게',
+    store: '가게, 상점',
+    company: '회사, 기업',
+    business: '사업, 장사',
+    job: '직업, 일',
+    work: '일, 직장; 일하다',
+    office: '사무실',
+    team: '팀',
+    group: '모임, 무리',
+    number: '숫자, 번호, 수',
+    name: '이름',
+    word: '단어, 말',
+    language: '언어, 말',
+    story: '이야기',
+    history: '역사',
+    culture: '문화',
+    legend: '전설',
+    myth: '신화, 전설',
+    book: '책',
+    paper: '종이, 신문',
+    letter: '편지, 글자',
+    picture: '그림, 사진',
+    photo: '사진',
+    music: '음악',
+    song: '노래',
+    game: '게임, 놀이, 경기',
+    sport: '운동, 스포츠',
+    movie: '영화',
+    art: '예술, 미술',
+    idea: '생각, 아이디어',
+    question: '질문, 문제',
+    answer: '대답, 답',
+    problem: '문제',
+    reason: '이유',
+    fact: '사실',
+    truth: '진실, 사실',
+    example: '예, 보기, 사례',
+    kind: '종류; 친절한',
+    type: '종류, 유형',
+    part: '부분, 일부',
+    piece: '조각, 한 개',
+    side: '쪽, 면, 옆',
+    end: '끝, 끝나다',
+    beginning: '시작, 처음',
+    center: '중심, 가운데',
+    shape: '모양, 형태',
+    crescent: '초승달, 초승달 모양의',
+    size: '크기, 사이즈',
+    color: '색, 색깔',
+    sound: '소리, 소리가 나다',
+    voice: '목소리',
+    eye: '눈',
+    ear: '귀',
+    hand: '손',
+    arm: '팔',
+    leg: '다리',
+    head: '머리',
+    face: '얼굴',
+    heart: '심장, 마음',
+    body: '몸, 신체',
+    health: '건강',
+    mind: '마음, 정신',
+    power: '힘, 권력',
+    energy: '에너지, 기운',
+    war: '전쟁',
+    peace: '평화',
+    enemy: '적, 적군',
+    soldier: '병사, 군인',
+    army: '군대, 육군',
+    guard: '경비병, 경호원',
+    king: '왕',
+    queen: '여왕, 왕비',
+    prince: '왕자',
+    princess: '공주',
+    leader: '지도자',
+    hero: '영웅',
+    victory: '승리',
+    gift: '선물, 재능',
+    present: '선물; 현재의, 선물하다',
+    holiday: '휴일, 명절',
+    festival: '축제',
+    party: '파티, 모임, 정당',
+    trip: '여행, 짧은 여행',
+    travel: '여행, 여행하다',
+    journey: '여정, 긴 여행',
+    train: '기차, 훈련하다',
+    bus: '버스',
+    car: '자동차',
+    ship: '배, 선박',
+    boat: '작은 배',
+    plane: '비행기, 평면',
+    airport: '공항',
+    station: '역, 정류장',
+    hotel: '호텔',
+    restaurant: '식당, 레스토랑',
+    cafe: '카페',
+    museum: '박물관',
+    library: '도서관',
+    hospital: '병원',
+    church: '교회',
+    temple: '사원, 절',
+    teacher: '선생님, 교사',
+    student: '학생',
+    doctor: '의사, 박사',
+    farmer: '농부',
+    baker: '제빵사, 빵 굽는 사람',
+    cook: '요리사; 요리하다',
+    artist: '화가, 예술가',
+    writer: '작가',
+    scientist: '과학자',
+    inventor: '발명가',
+    worker: '일꾼, 노동자',
+    austria: '오스트리아',
+    vienna: '빈 (오스트리아의 수도)',
+    paris: '파리 (프랑스의 수도)',
+
+    // 주요 동사
+    think: '생각하다',
+    know: '알다, 알고 있다',
+    say: '말하다',
+    tell: '말하다, 알려 주다',
+    ask: '묻다, 요청하다',
+    speak: '말하다',
+    talk: '이야기하다',
+    see: '보다',
+    look: '보다, 보이다',
+    watch: '지켜보다, 시청하다',
+    hear: '듣다',
+    listen: '듣다, 귀 기울이다',
+    feel: '느끼다',
+    want: '원하다, 하고 싶다',
+    need: '필요로 하다',
+    love: '사랑하다, 아주 좋아하다',
+    enjoy: '즐기다',
+    hate: '싫어하다',
+    hope: '바라다, 희망하다',
+    wish: '바라다, 소원하다',
+    get: '얻다, 갖게 되다',
+    give: '주다',
+    take: '가져가다, 잡다, (시간이) 걸리다',
+    make: '만들다, ~하게 하다',
+    go: '가다',
+    come: '오다',
+    leave: '떠나다, 두고 가다',
+    arrive: '도착하다',
+    move: '움직이다, 옮겨 가다',
+    stay: '머물다, 남다',
+    live: '살다',
+    die: '죽다',
+    grow: '자라다, 성장하다',
+    become: '~이 되다',
+    begin: '시작하다, 시작되다',
+    start: '시작하다',
+    finish: '끝내다',
+    stop: '멈추다, 멈추게 하다',
+    continue: '계속하다',
+    keep: '유지하다, 계속 ~하다',
+    try: '시도하다, 노력하다',
+    play: '놀다, 연주하다',
+    run: '달리다, 운영하다',
+    walk: '걷다',
+    rush: '서두르다, 급히 가다',
+    jump: '뛰다, 점프하다',
+    stand: '서다, 서 있다',
+    sit: '앉다',
+    open: '열다, 열린',
+    close: '닫다, 가까운',
+    put: '놓다, 두다',
+    hold: '잡다, 들다',
+    bring: '가져오다, 데려오다',
+    carry: '나르다, 들고 가다',
+    send: '보내다',
+    receive: '받다',
+    buy: '사다',
+    sell: '팔다',
+    pay: '지불하다, 내다',
+    spend: '쓰다, 보내다 (시간·돈)',
+    save: '구하다, 살리다; 저축하다',
+    find: '찾다, 발견하다',
+    lose: '잃다, 지다',
+    win: '이기다, 얻다',
+    meet: '만나다',
+    help: '돕다, 도움',
+    use: '사용하다',
+    build: '짓다, 만들다',
+    create: '만들어 내다, 창조하다',
+    design: '설계하다, 디자인',
+    change: '바꾸다, 변하다',
+    turn: '돌리다, 변하다',
+    add: '더하다, 추가하다',
+    remove: '제거하다, 없애다',
+    cut: '자르다',
+    break: '깨뜨리다, 부수다',
+    fix: '고치다, 고정하다',
+    wash: '씻다',
+    eat: '먹다',
+    drink: '마시다',
+    sleep: '자다, 잠자다',
+    wake: '깨다, 깨우다',
+    rest: '쉬다, 나머지',
+    wear: '입다, 착용하다',
+    learn: '배우다',
+    teach: '가르치다',
+    study: '공부하다',
+    read: '읽다',
+    write: '쓰다, 글을 쓰다',
+    draw: '그리다',
+    paint: '칠하다, 그리다',
+    sing: '노래하다',
+    dance: '춤추다',
+    swim: '수영하다',
+    drive: '운전하다',
+    fly: '날다',
+    climb: '오르다',
+    fall: '떨어지다, 넘어지다',
+    throw: '던지다',
+    catch: '잡다, 따라잡다',
+    pull: '당기다',
+    push: '밀다',
+    pick: '고르다, 집다',
+    choose: '고르다, 선택하다',
+    decide: '결정하다',
+    plan: '계획하다, 계획',
+    prepare: '준비하다',
+    celebrate: '기념하다, 축하하다',
+    remember: '기억하다, 기억나다',
+    forget: '잊다',
+    understand: '이해하다',
+    mean: '뜻하다, 의미하다',
+    explain: '설명하다',
+    show: '보여 주다, 보이다',
+    hide: '숨기다, 숨다',
+    discover: '발견하다',
+    invent: '발명하다',
+    explore: '탐험하다, 살펴보다',
+    visit: '방문하다',
+    call: '부르다, 전화하다',
+    happen: '일어나다, 생기다',
+    dig: '파다, 땅을 파다',
+    burn: '타다, 태우다',
+    count: '세다, 중요하다',
+    measure: '측정하다, 재다',
+    compare: '비교하다',
+    describe: '묘사하다, 설명하다',
+    believe: '믿다',
+    agree: '동의하다',
+    refuse: '거절하다',
+    allow: '허락하다, 허용하다',
+    protect: '보호하다',
+    support: '돕다, 지지하다',
+    offer: '제공하다, 제안',
+    provide: '제공하다, 주다',
+    include: '포함하다',
+    contain: '담다, 들어 있다',
+    connect: '연결하다',
+    spread: '퍼지다, 펼치다',
+    return: '돌아오다, 돌려주다',
+    follow: '따르다, 따라가다',
+    lead: '이끌다, 인도하다',
+    point: '가리키다, 점',
+    reach: '도달하다, 닿다',
+    cross: '건너다, 가로지르다',
+    enter: '들어가다',
+    exit: '나가다, 출구',
+    wait: '기다리다',
+    expect: '기대하다, 예상하다',
+    imagine: '상상하다',
+    wonder: '궁금해하다, 궁금증',
+    notice: '알아차리다, 공지',
+    recognize: '알아보다, 인정하다',
+    share: '나누다, 공유하다',
+    join: '합류하다, 가입하다',
+    serve: '제공하다, 섬기다',
+    order: '주문하다, 순서',
+    fit: '맞다, 알맞은',
+    match: '맞다, 경기',
+    belong: '속하다',
+    depend: '의존하다, 달려 있다',
+    matter: '중요하다, 문제',
+    seem: '~처럼 보이다',
+    appear: '나타나다, ~처럼 보이다',
+    disappear: '사라지다',
+    remain: '남다, 남아 있다',
+    exist: '존재하다',
+    occur: '일어나다, 발생하다',
+    cause: '일으키다, 원인',
+    produce: '생산하다, 만들어 내다',
+    develop: '발달하다, 개발하다',
+    improve: '향상시키다, 나아지다',
+    increase: '늘리다, 증가하다',
+    reduce: '줄이다, 감소시키다',
+    solve: '해결하다'
+  };
+
+  /* 불규칙 변화형 → 기본형 */
+  const IRREGULAR = {
+    am: 'be', is: 'be', are: 'be', was: 'be', were: 'be', been: 'be', being: 'be',
+    has: 'have', had: 'have', having: 'have',
+    does: 'do', did: 'do', done: 'do', doing: 'do',
+    goes: 'go', went: 'go', gone: 'go', going: 'go',
+    comes: 'come', came: 'come', coming: 'come',
+    gets: 'get', got: 'get', gotten: 'get', getting: 'get',
+    makes: 'make', made: 'make', making: 'make',
+    takes: 'take', took: 'take', taken: 'take', taking: 'take',
+    finds: 'find', found: 'find', finding: 'find',
+    thinks: 'think', thought: 'think', thinking: 'think',
+    begins: 'begin', began: 'begin', begun: 'begin', beginning: 'begin',
+    hears: 'hear', heard: 'hear', hearing: 'hear',
+    runs: 'run', ran: 'run', running: 'run',
+    knows: 'know', knew: 'know', known: 'know', knowing: 'know',
+    says: 'say', said: 'say', saying: 'say',
+    sees: 'see', saw: 'see', seen: 'see', seeing: 'see',
+    keeps: 'keep', kept: 'keep', keeping: 'keep',
+    brings: 'bring', brought: 'bring', bringing: 'bring',
+    leaves: 'leave', left: 'leave', leaving: 'leave',
+    holds: 'hold', held: 'hold', holding: 'hold',
+    grows: 'grow', grew: 'grow', grown: 'grow', growing: 'grow',
+    writes: 'write', wrote: 'write', written: 'write', writing: 'write',
+    reads: 'read', reading: 'read',
+    pays: 'pay', paid: 'pay', paying: 'pay',
+    spends: 'spend', spent: 'spend', spending: 'spend',
+    builds: 'build', built: 'build', building: 'build',
+    feels: 'feel', felt: 'feel', feeling: 'feel',
+    leads: 'lead', led: 'lead', leading: 'lead',
+    meets: 'meet', met: 'meet', meeting: 'meet',
+    sends: 'send', sent: 'send', sending: 'send',
+    wins: 'win', won: 'win', winning: 'win',
+    loses: 'lose', lost: 'lose', losing: 'lose',
+    stands: 'stand', stood: 'stand', standing: 'stand',
+    sits: 'sit', sat: 'sit', sitting: 'sit',
+    falls: 'fall', fell: 'fall', fallen: 'fall', falling: 'fall',
+    tells: 'tell', told: 'tell', telling: 'tell',
+    becomes: 'become', became: 'become', becoming: 'become',
+    hides: 'hide', hid: 'hide', hidden: 'hide', hiding: 'hide',
+    digs: 'dig', dug: 'dig', digging: 'dig',
+    sleeps: 'sleep', slept: 'sleep', sleeping: 'sleep',
+    wakes: 'wake', woke: 'wake', woken: 'wake', waking: 'wake',
+    rushes: 'rush', rushed: 'rush', rushing: 'rush',
+    saves: 'save', saved: 'save', saving: 'save',
+    shapes: 'shape', shaped: 'shape', shaping: 'shape',
+    moves: 'move', moved: 'move', moving: 'move',
+    adds: 'add', added: 'add', adding: 'add',
+    loves: 'love', loved: 'love', loving: 'love',
+    works: 'work', worked: 'work', working: 'work',
+    changes: 'change', changed: 'change', changing: 'change',
+    turns: 'turn', turned: 'turn', turning: 'turn',
+    uses: 'use', used: 'use', using: 'use',
+    lives: 'live', lived: 'live', living: 'live',
+    dies: 'die', died: 'die', dying: 'die',
+    puts: 'put', putting: 'put',
+    cuts: 'cut', cutting: 'cut',
+    eats: 'eat', ate: 'eat', eaten: 'eat', eating: 'eat',
+    drinks: 'drink', drank: 'drink', drunk: 'drink', drinking: 'drink',
+    flies: 'fly', flew: 'fly', flown: 'fly', flying: 'fly',
+    draws: 'draw', drew: 'draw', drawn: 'draw', drawing: 'draw',
+    throws: 'throw', threw: 'throw', thrown: 'throw', throwing: 'throw',
+    catches: 'catch', caught: 'catch', catching: 'catch',
+    teaches: 'teach', taught: 'teach', teaching: 'teach',
+    buys: 'buy', bought: 'buy', buying: 'buy',
+    sells: 'sell', sold: 'sell', selling: 'sell',
+    means: 'mean', meant: 'mean', meaning: 'mean',
+    understands: 'understand', understood: 'understand', understanding: 'understand',
+    forgets: 'forget', forgot: 'forget', forgotten: 'forget', forgetting: 'forget',
+    chooses: 'choose', chose: 'choose', chosen: 'choose', choosing: 'choose',
+    speaks: 'speak', spoke: 'speak', spoken: 'speak', speaking: 'speak',
+    wears: 'wear', wore: 'wear', worn: 'wear', wearing: 'wear',
+    breaks: 'break', broke: 'break', broken: 'break', breaking: 'break',
+    spreads: 'spread', spreading: 'spread'
+  };
+
+  function wordIdOf(raw) {
+    return String(raw || '').toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, '');
+  }
+
+  function hasDict(key) {
+    return Object.prototype.hasOwnProperty.call(WORD_DICT, key);
+  }
+
+  function stemCandidates(w) {
+    const out = [];
+    function push(x) { if (x && x.length >= 1 && out.indexOf(x) === -1) out.push(x); }
+    if (IRREGULAR[w]) push(IRREGULAR[w]);
+    if (/['’]s$/.test(w)) push(w.slice(0, -2).replace(/[’]/g, "'"));
+    if (/s['’]$/.test(w)) push(w.slice(0, -2));
+    if (/ies$/.test(w)) push(w.slice(0, -3) + 'y');
+    if (/ied$/.test(w)) push(w.slice(0, -3) + 'y');
+    if (/es$/.test(w)) push(w.slice(0, -2));
+    if (/s$/.test(w) && !/ss$/.test(w)) push(w.slice(0, -1));
+    if (/ed$/.test(w)) {
+      const b = w.slice(0, -2);
+      push(b);
+      push(w.slice(0, -1));
+      if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) push(b.slice(0, -1));
+    }
+    if (/ing$/.test(w)) {
+      const b = w.slice(0, -3);
+      push(b);
+      push(b + 'e');
+      if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) push(b.slice(0, -1));
+    }
+    if (/ily$/.test(w)) push(w.slice(0, -3) + 'y');
+    if (/ly$/.test(w)) { push(w.slice(0, -2)); push(w.slice(0, -2) + 'e'); }
+    if (/ier$/.test(w)) push(w.slice(0, -3) + 'y');
+    if (/er$/.test(w)) { push(w.slice(0, -2)); push(w.slice(0, -1)); }
+    if (/iest$/.test(w)) push(w.slice(0, -4) + 'y');
+    if (/est$/.test(w)) { push(w.slice(0, -3)); push(w.slice(0, -2)); }
+    return out;
+  }
+
+  /* 내장 사전 + 어형 추론으로 오프라인 즉시 조회. 못 찾으면 null */
+  function lookupOffline(raw) {
+    const w = wordIdOf(raw);
+    if (!w) return null;
+    if (hasDict(w)) return { ko: WORD_DICT[w], note: '' };
+    const cands = stemCandidates(w);
+    for (let i = 0; i < cands.length; i++) {
+      if (hasDict(cands[i])) return { ko: WORD_DICT[cands[i]], note: '' };
+    }
+    if (w.indexOf('-') > 0) {
+      const parts = w.split('-');
+      for (let j = parts.length - 1; j >= 0; j--) {
+        const p = parts[j];
+        if (!p) continue;
+        if (hasDict(p)) return { ko: WORD_DICT[p], note: '' };
+        const pc = stemCandidates(p);
+        for (let k = 0; k < pc.length; k++) {
+          if (hasDict(pc[k])) return { ko: WORD_DICT[pc[k]], note: '' };
+        }
+      }
+    }
+    return null;
+  }
+
+  /* 본문 텍스트를 탭 가능한 단어 span(.w)으로 나눈다. 공백·문장부호·숫자는 그대로 둔다. */
+  function wordizeText(text) {
+    const frag = document.createDocumentFragment();
+    const re = /[A-Za-z]+(?:['’\-][A-Za-z]+)*/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const sp = document.createElement('span');
+      sp.className = 'w';
+      sp.dataset.w = m[0].toLowerCase().replace(/[’]/g, "'");
+      sp.textContent = m[0];
+      frag.appendChild(sp);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    return frag;
+  }
+
+  function verbFormsPattern(word) {
+    const w = word.toLowerCase();
+    const irreg = {
+      come: 'come|comes|came|coming',
+      become: 'become|becomes|became|becoming',
+      make: 'make|makes|made|making',
+      take: 'take|takes|took|taken|taking',
+      give: 'give|gives|gave|given|giving',
+      get: 'get|gets|got|gotten|getting',
+      go: 'go|goes|went|gone|going',
+      have: 'have|has|had|having',
+      find: 'find|finds|found|finding',
+      keep: 'keep|keeps|kept|keeping',
+      bring: 'bring|brings|brought|bringing',
+      think: 'think|thinks|thought|thinking',
+      begin: 'begin|begins|began|begun|beginning',
+      start: 'start|starts|started|starting',
+      pay: 'pay|pays|paid|paying',
+      spend: 'spend|spends|spent|spending',
+      build: 'build|builds|built|building',
+      feel: 'feel|feels|felt|feeling',
+      say: 'say|says|said|saying',
+      see: 'see|sees|saw|seen|seeing',
+      run: 'run|runs|ran|running',
+      share: 'share|shares|shared|sharing',
+      turn: 'turn|turns|turned|turning',
+      focus: 'focus|focuses|focused|focusing',
+      help: 'help|helps|helped|helping',
+      change: 'change|changes|changed|changing',
+      stay: 'stay|stays|stayed|staying',
+      lead: 'lead|leads|led|leading',
+      leave: 'leave|leaves|left|leaving',
+      hold: 'hold|holds|held|holding',
+      grow: 'grow|grows|grew|grown|growing',
+      write: 'write|writes|wrote|written|writing',
+      read: 'read|reads|reading',
+      know: 'know|knows|knew|known|knowing',
+      wake: 'wake|wakes|woke|woken|waking',
+      hear: 'hear|hears|heard|hearing',
+      save: 'save|saves|saved|saving',
+      dig: 'dig|digs|dug|digging',
+      rush: 'rush|rushes|rushed|rushing'
+    };
+    if (irreg[w]) return '(?:' + irreg[w] + ')';
+    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (w.length >= 3 && /^[a-z]+$/.test(w)) {
+      const stemE = w.endsWith('e') ? w.slice(0, -1) : w;
+      return '(?:' + esc + '|' + stemE + 'ed|' + stemE + 'es|' + esc + 's|' + stemE + 'ing)';
+    }
+    return esc;
+  }
+
+  function buildVocabPatterns(vocabList) {
+    const items = [];
+    vocabList.forEach(function (v, idx) {
+      if (!v || !v.en) return;
+      let raw = String(v.en).replace(/~ing\b/gi, '__ING__').replace(/~/g, '').replace(/\s+/g, ' ').trim();
+      raw = raw.replace(/\s+[A-Z]$/, '').trim();
+      if (!raw) return;
+      const tokens = raw.split(/\s+/);
+      const parts = tokens.map(function (tok, i) {
+        if (tok === '__ING__') return '[A-Za-z]+ing';
+        if (/^[A-Z]$/.test(tok)) return '(?:[A-Za-z\'-]+\\s+){0,3}[A-Za-z\'-]+';
+        if (i === 0 && /^[a-z]+$/i.test(tok) && tok.length >= 3) return verbFormsPattern(tok);
+        return tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      });
+      items.push({ idx: idx, pat: parts.join('\\s+') });
+    });
+    items.sort(function (a, b) { return b.pat.length - a.pat.length; });
+    return items;
+  }
+
+  /* 본문 단락을 단어 span + 핵심 표현 빨간 볼드(.kw[data-kw])로 다시 만든다. */
+  function buildHighlightedParagraph(text, vocabList) {
+    const p = document.createElement('p');
+    const items = buildVocabPatterns(vocabList);
+    if (!items.length) {
+      p.appendChild(wordizeText(text));
+      return p;
+    }
+    const re = new RegExp('\\b(' + items.map(function (it) { return it.pat; }).join('|') + ')\\b', 'gi');
+    let last = 0;
+    let m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) p.appendChild(wordizeText(text.slice(last, m.index)));
+      let hitIdx = -1;
+      for (let i = 0; i < items.length; i++) {
+        if (new RegExp('^' + items[i].pat + '$', 'i').test(m[0])) {
+          hitIdx = items[i].idx;
+          break;
+        }
+      }
+      const strong = document.createElement('strong');
+      strong.className = 'kw';
+      if (hitIdx >= 0) strong.dataset.kw = String(hitIdx);
+      strong.appendChild(wordizeText(m[0]));
+      p.appendChild(strong);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) p.appendChild(wordizeText(text.slice(last)));
+    return p;
+  }
+
+  function renderTitleWords(text) {
+    const titleEl = document.getElementById('title');
+    if (!titleEl) return;
+    while (titleEl.firstChild) titleEl.removeChild(titleEl.firstChild);
+    titleEl.appendChild(wordizeText(text));
+  }
+
+  /* ---------------- 단어 탭 → 하단 뜻 카드 (웹) ---------------- */
+  const WORD_CACHE_KEY = 'lookmal-word-lookup-v1';
+  const wordCard = document.getElementById('wordCard');
+  const wordEnEl = document.getElementById('wordEn');
+  const wordBadgeEl = document.getElementById('wordBadge');
+  const wordKoEl = document.getElementById('wordKo');
+  const wordNoteEl = document.getElementById('wordNote');
+  const wordAskEl = document.getElementById('wordAsk');
+  const wordCloseEl = document.getElementById('wordClose');
+  let activeWordEl = null;
+  let activeWordText = '';
+  let wordReqSeq = 0;
+
+  let wordLookupCache = (function () {
+    try {
+      const raw = localStorage.getItem(WORD_CACHE_KEY);
+      const obj = raw ? JSON.parse(raw) : null;
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  })();
+
+  function saveWordLookupCache() {
+    try {
+      const keys = Object.keys(wordLookupCache);
+      if (keys.length > 300) keys.slice(0, keys.length - 300).forEach(function (k) { delete wordLookupCache[k]; });
+      localStorage.setItem(WORD_CACHE_KEY, JSON.stringify(wordLookupCache));
+    } catch (e) {}
+  }
+
+  /* 내장 사전에 없는 단어: 무료 번역(MyMemory) → 영영 사전(dictionaryapi.dev) 순서로 시도 */
+  function fetchWordWithTimeout(url, ms) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).finally(function () { clearTimeout(timer); });
+  }
+
+  async function lookupWordOnline(word) {
+    try {
+      const res = await fetchWordWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en%7Cko', 4500);
+      if (res.ok) {
+        const body = await res.json();
+        let t = body && body.responseData && body.responseData.translatedText;
+        t = typeof t === 'string' ? t.trim() : '';
+        if (t && /[가-힣]/.test(t) && !/MYMEMORY|WARNING|QUERY LENGTH|INVALID/i.test(t) && t.length <= 60 && t.toLowerCase() !== word.toLowerCase()) {
+          return { ko: t, note: '자동 번역' };
+        }
+      }
+    } catch (e) {}
+    try {
+      const res2 = await fetchWordWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word), 4500);
+      if (res2.ok) {
+        const arr = await res2.json();
+        const entry = Array.isArray(arr) ? arr[0] : null;
+        const meanings = entry && Array.isArray(entry.meanings) ? entry.meanings : [];
+        for (let i = 0; i < meanings.length; i++) {
+          const defs = Array.isArray(meanings[i].definitions) ? meanings[i].definitions : [];
+          if (defs[0] && defs[0].definition) return { ko: defs[0].definition, note: '영영 뜻' };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function syncWordCardOffset() {
+    const h = chatForm ? chatForm.getBoundingClientRect().height : 0;
+    document.documentElement.style.setProperty('--chat-form-h', Math.round(h) + 'px');
+  }
+  if (typeof ResizeObserver === 'function' && chatForm) {
+    try { new ResizeObserver(syncWordCardOffset).observe(chatForm); } catch (e) {}
+  }
+  window.addEventListener('resize', syncWordCardOffset);
+  syncWordCardOffset();
+
+  function clearWordSelection() {
+    if (activeWordEl) activeWordEl.classList.remove('sel');
+    activeWordEl = null;
+  }
+
+  function hideWordCard() {
+    wordReqSeq++;
+    clearWordSelection();
+    wordCard.hidden = true;
+    activeWordText = '';
+  }
+
+  function keepWordVisible(el) {
+    if (!el) return;
+    requestAnimationFrame(function () {
+      if (wordCard.hidden) return;
+      const cardRect = wordCard.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const limit = cardRect.top - 10;
+      if (rect.bottom > limit) {
+        window.scrollBy({ top: rect.bottom - limit + 14, behavior: 'smooth' });
+      }
+    });
+  }
+
+  function showWordCard(opts) {
+    wordEnEl.textContent = opts.en || '';
+    wordBadgeEl.hidden = !opts.badge;
+    wordKoEl.textContent = opts.ko || '';
+    wordKoEl.hidden = !opts.ko;
+    wordKoEl.classList.toggle('pending', !!opts.pending);
+    wordNoteEl.textContent = opts.note || '';
+    wordNoteEl.hidden = !opts.note;
+    wordAskEl.hidden = !opts.ask;
+    wordCard.hidden = false;
+    syncWordCardOffset();
+  }
+
+  function activateWord(el, en) {
+    clearWordSelection();
+    activeWordEl = el;
+    el.classList.add('sel');
+    activeWordText = en;
+    wordReqSeq++;
+    return wordReqSeq;
+  }
+
+  function onWordTap(e) {
+    const target = e.target;
+    if (!target || !target.closest) return;
+    const kwEl = target.closest('.kw[data-kw]');
+    if (kwEl && data && Array.isArray(data.vocab)) {
+      const v = data.vocab[Number(kwEl.dataset.kw)];
+      if (v && v.en) {
+        const kwSeq = activateWord(kwEl, v.en);
+        keepWordVisible(kwEl);
+        if (v.ko) {
+          showWordCard({ en: v.en, badge: true, ko: v.ko });
+        } else {
+          showWordCard({ en: v.en, badge: true, ko: '뜻을 찾는 중…', pending: true });
+          lookupWordOnline(v.en).then(function (res) {
+            if (kwSeq !== wordReqSeq) return;
+            if (res) {
+              wordLookupCache[wordIdOf(v.en)] = res;
+              saveWordLookupCache();
+              showWordCard({ en: v.en, badge: true, ko: res.ko, note: res.note });
+            } else {
+              showWordCard({ en: v.en, badge: true, ko: '사전에 없는 표현이라 채팅에서 바로 물어보면 돼요.', ask: true });
+            }
+          });
+        }
+        return;
+      }
+    }
+    const wEl = target.closest('.w');
+    if (!wEl) return;
+    const word = (wEl.textContent || '').trim();
+    if (!word) return;
+    const seq = activateWord(wEl, word);
+    keepWordVisible(wEl);
+    const hit = lookupOffline(word);
+    if (hit) {
+      showWordCard({ en: word, ko: hit.ko, note: hit.note });
+      return;
+    }
+    const cached = wordLookupCache[wordIdOf(word)];
+    if (cached && cached.ko) {
+      showWordCard({ en: word, ko: cached.ko, note: cached.note || '자동 번역' });
+      return;
+    }
+    showWordCard({ en: word, ko: '뜻을 찾는 중…', pending: true });
+    lookupWordOnline(word).then(function (res) {
+      if (seq !== wordReqSeq) return;
+      if (res) {
+        wordLookupCache[wordIdOf(word)] = res;
+        saveWordLookupCache();
+        showWordCard({ en: word, ko: res.ko, note: res.note });
+      } else {
+        showWordCard({ en: word, ko: '사전에 없는 단어라 채팅에서 바로 물어보면 돼요.', ask: true });
+      }
+    });
+  }
+
+  document.getElementById('passage').addEventListener('click', onWordTap);
+  document.getElementById('title').addEventListener('click', onWordTap);
+
+  wordCloseEl.addEventListener('click', hideWordCard);
+
+  wordAskEl.addEventListener('click', function () {
+    const word = activeWordText;
+    hideWordCard();
+    if (!word) return;
+    chatInput.value = word + ' 뜻이 뭐예요?';
+    autoGrowInput();
+    syncWordCardOffset();
+    updateSendButton();
+    chatInput.focus();
+    try { chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length); } catch (e) {}
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !wordCard.hidden) hideWordCard();
+  });
+
+  chatInput.addEventListener('focus', function () {
+    if (!wordCard.hidden) hideWordCard();
+  });
 
   load();
 </script>
