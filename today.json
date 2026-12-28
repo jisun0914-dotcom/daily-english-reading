@@ -1,39 +1,39 @@
 {
-  "day": 6,
-  "date": "2026-12-28",
-  "category": "문화·역사",
+  "day": 7,
+  "date": "2026-12-29",
+  "category": "비즈니스·라이프스타일",
   "level": "A2~B1",
-  "title": "How the Post-it Note Was Invented by Mistake",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day6.mp3",
-  "durationSeconds": 147,
+  "title": "Why Ikea Wants You to Build Your Own Furniture",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3",
+  "durationSeconds": 130,
   "paragraphs": [
-    "Every day, millions of people write quick notes on small yellow squares called Post-it Notes. However, one of the most useful office tools in history actually started as a mistake. In 1968, a scientist named Spencer Silver tried to create a super-strong glue. Instead, he made a weak glue that could stick to paper and peel off easily without leaving a mark.",
-    "For years, Silver tried to share his strange glue with his coworkers. Nobody knew how to use it, and most people told him to stop. Still, Silver did not give up on his invention. A few years later, his coworker Art Fry sat in church and felt annoyed because his paper bookmarks kept falling out of his songbook. Suddenly, he remembered Silver's weak glue and tested it on small pieces of paper.",
-    "The bookmarks stayed right in place, and Fry could move them anytime without tearing a page. Soon, their whole office started using the sticky notes to leave messages. In 1980, the company sold them across the United States. Today, Post-it Notes remind us that a surprising mistake can lead to something amazing."
+    "When you buy a desk from Ikea, you usually get a flat box full of parts. You have to take it home and build it yourself. At first, this sounds like a bad deal for customers. However, scientists figured out a surprising secret behind it.",
+    "In a famous study, people put together simple storage boxes by hand. Later, they were asked how much they would pay for their box. Surprisingly, they valued it much more than a box made by a factory. Experts now call this the \"Ikea effect.\"",
+    "When we spend time and effort on something, we naturally care about it more. Even a slightly uneven bookshelf feels special when you built it. Ikea saves money on shipping and factory workers. At the same time, customers feel proud and love their new furniture even more."
   ],
   "translation": [
-    "매일 수백만 명의 사람들이 포스트잇이라고 불리는 작은 노란 네모 종이에 짧은 메모를 적습니다. 하지만 역사상 가장 유용한 사무용품 중 하나는 사실 실수에서 시작되었습니다. 1968년 스펜서 실버라는 과학자는 아주 강한 접착제를 만들려고 했습니다. 대신 그는 종이에 잘 달라붙었다가도 자국을 남기지 않고 쉽게 떨어지는 약한 접착제를 만들었습니다.",
-    "몇 년 동안 실버는 이 이상한 접착제를 동료들과 나누려 노력했습니다. 아무도 그것을 어떻게 써야 할지 몰랐고, 대부분의 사람들은 그에게 그만두라고 말했습니다. 그래도 실버는 자신의 발명품을 포기하지 않았습니다. 몇 년 뒤 동료 아트 프라이가 교회에 앉아 있다가 종이 책갈피가 찬송가 책에서 자꾸 떨어져 짜증이 났습니다. 문득 그는 실버의 약한 접착제를 떠올렸고, 작은 종이 조각에 직접 시험해 보았습니다.",
-    "책갈피는 딱 제자리에 붙어 있었고, 프라이는 페이지를 찢지 않고도 언제든 책갈피를 옮길 수 있었습니다. 곧 사무실 전체가 메시지를 남기려고 이 메모지를 쓰기 시작했습니다. 1980년 회사는 이것을 미국 전역에 판매했습니다. 오늘날 포스트잇은 놀라운 실수가 멋진 결과로 이어질 수 있다는 걸 우리에게 일깨워 줍니다."
+    "이케아에서 책상을 사면 보통 부품이 가득 든 납작한 상자를 받게 됩니다. 집으로 가져가서 직접 조립해야 하죠. 처음에는 손님에게 손해 보는 거래처럼 들립니다. 하지만 과학자들은 그 뒤에 숨은 놀라운 비밀을 알아냈습니다.",
+    "한 유명한 연구에서 사람들은 간단한 수납 상자를 손으로 직접 조립했습니다. 나중에 그들은 자기 상자에 얼마를 낼지 질문을 받았습니다. 놀랍게도 그들은 공장에서 만든 상자보다 자기 상자의 가치를 훨씬 더 높게 매겼습니다. 전문가들은 이제 이것을 '이케아 효과'라고 부릅니다.",
+    "우리가 무언가에 시간과 노력을 쏟으면 자연스럽게 그것을 더 소중히 여기게 됩니다. 살짝 삐뚤어진 책장이라도 직접 만들면 특별하게 느껴지죠. 이케아는 배송비와 공장 인건비를 아낍니다. 동시에 손님들은 뿌듯함을 느끼고 새 가구를 훨씬 더 사랑하게 됩니다."
   ],
   "vocab": [
     {
-      "en": "stick to",
-      "ko": "~에 달라붙다 (과거형 stuck to)",
-      "example": "The paper sticks to the wall easily.",
-      "exampleKo": "종이가 벽에 쉽게 달라붙어요."
+      "en": "figure out",
+      "ko": "이해하다, 알아내다 (과거형 figured out)",
+      "example": "She figured out the smart plan.",
+      "exampleKo": "그녀는 그 똑똑한 계획을 알아냈어요."
     },
     {
-      "en": "give up",
-      "ko": "포기하다 (과거형 gave up)",
-      "example": "He did not give up his idea.",
-      "exampleKo": "그는 자기 아이디어를 포기하지 않았어요."
+      "en": "put together",
+      "ko": "조립하다, 합치다 (과거형 put together)",
+      "example": "We put together a new desk.",
+      "exampleKo": "우리는 새 책상을 조립했어요."
     },
     {
-      "en": "lead to",
-      "ko": "~로 이어지다 (과거형 led to)",
-      "example": "One small mistake led to a big hit.",
-      "exampleKo": "작은 실수 하나가 큰 히트로 이어졌어요."
+      "en": "care about",
+      "ko": "~을 소중히 여기다, 신경 쓰다 (과거형 cared about)",
+      "example": "People care about what they make.",
+      "exampleKo": "사람들은 자신이 만든 것을 소중히 여겨요."
     }
   ]
 }
