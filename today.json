@@ -1,39 +1,39 @@
 {
-  "day": 7,
-  "date": "2026-12-29",
-  "category": "비즈니스·라이프스타일",
+  "day": 8,
+  "date": "2026-12-30",
+  "category": "심리·뇌과학",
   "level": "A2~B1",
-  "title": "Why Ikea Wants You to Build Your Own Furniture",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3",
-  "durationSeconds": 130,
+  "title": "Why Sleep Helps You Remember Better",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day8.mp3",
+  "durationSeconds": 134,
   "paragraphs": [
-    "When you buy a desk from Ikea, you usually get a flat box full of parts. You have to take it home and build it yourself. At first, this sounds like a bad deal for customers. However, scientists figured out a surprising secret behind it.",
-    "In a famous study, people put together simple storage boxes by hand. Later, they were asked how much they would pay for their box. Surprisingly, they valued it much more than a box made by a factory. Experts now call this the \"Ikea effect.\"",
-    "When we spend time and effort on something, we naturally care about it more. Even a slightly uneven bookshelf feels special when you built it. Ikea saves money on shipping and factory workers. At the same time, customers feel proud and love their new furniture even more."
+    "Many people stay up late when they have a big test or an important meeting. They think more study time always gives better results. However, brain scientists say sleep is actually part of learning. Without enough rest, your brain cannot keep new information well.",
+    "When you fall asleep, your brain does not just turn off. Instead, it quietly gets busy like a night worker. It sorts out everything you saw and heard during the day. Useful memories move to a safe place, while small details slowly fade away.",
+    "Sleep also helps your mind calm down and feel fresh again. People who sleep well often solve problems faster the next morning. Even a short nap of twenty minutes can boost your focus. So if you want to remember more, going to bed on time may be your best strategy."
   ],
   "translation": [
-    "이케아에서 책상을 사면 보통 부품이 가득 든 납작한 상자를 받게 됩니다. 집으로 가져가서 직접 조립해야 하죠. 처음에는 손님에게 손해 보는 거래처럼 들립니다. 하지만 과학자들은 그 뒤에 숨은 놀라운 비밀을 알아냈습니다.",
-    "한 유명한 연구에서 사람들은 간단한 수납 상자를 손으로 직접 조립했습니다. 나중에 그들은 자기 상자에 얼마를 낼지 질문을 받았습니다. 놀랍게도 그들은 공장에서 만든 상자보다 자기 상자의 가치를 훨씬 더 높게 매겼습니다. 전문가들은 이제 이것을 '이케아 효과'라고 부릅니다.",
-    "우리가 무언가에 시간과 노력을 쏟으면 자연스럽게 그것을 더 소중히 여기게 됩니다. 살짝 삐뚤어진 책장이라도 직접 만들면 특별하게 느껴지죠. 이케아는 배송비와 공장 인건비를 아낍니다. 동시에 손님들은 뿌듯함을 느끼고 새 가구를 훨씬 더 사랑하게 됩니다."
+    "많은 사람들이 큰 시험이나 중요한 회의가 있으면 밤늦게까지 깨어 있습니다. 공부 시간이 많을수록 항상 더 좋은 결과가 나온다고 생각하죠. 하지만 뇌 과학자들은 잠도 사실은 학습의 일부라고 말합니다. 충분한 휴식이 없으면 뇌는 새로운 정보를 잘 간직하지 못합니다.",
+    "잠이 들면 뇌는 그냥 꺼지지 않습니다. 대신 야간 근무자처럼 조용히 바빠집니다. 하루 동안 보고 들은 모든 것을 정리합니다. 쓸모 있는 기억은 안전한 곳으로 옮기고, 사소한 세부는 천천히 희미해집니다.",
+    "잠은 또한 마음이 차분해지고 다시 개운해지도록 도와줍니다. 잘 잔 사람들은 다음 날 아침 문제를 더 빨리 푸는 경우가 많습니다. 고작 20분의 짧은 낮잠도 집중력을 높여 줄 수 있습니다. 그러니 더 많이 기억하고 싶다면 제시간에 잠자리에 드는 것이 최고의 전략일 수 있습니다."
   ],
   "vocab": [
     {
-      "en": "figure out",
-      "ko": "이해하다, 알아내다 (과거형 figured out)",
-      "example": "She figured out the smart plan.",
-      "exampleKo": "그녀는 그 똑똑한 계획을 알아냈어요."
+      "en": "stay up",
+      "ko": "늦게까지 안 자다 (과거형 stayed up)",
+      "example": "Don't stay up too late tonight.",
+      "exampleKo": "오늘 밤엔 너무 늦게까지 깨어 있지 마세요."
     },
     {
-      "en": "put together",
-      "ko": "조립하다, 합치다 (과거형 put together)",
-      "example": "We put together a new desk.",
-      "exampleKo": "우리는 새 책상을 조립했어요."
+      "en": "sort out",
+      "ko": "정리하다, 분류하다 (과거형 sorted out)",
+      "example": "My brain sorts out new memories.",
+      "exampleKo": "내 뇌는 새로운 기억을 정리해요."
     },
     {
-      "en": "care about",
-      "ko": "~을 소중히 여기다, 신경 쓰다 (과거형 cared about)",
-      "example": "People care about what they make.",
-      "exampleKo": "사람들은 자신이 만든 것을 소중히 여겨요."
+      "en": "calm down",
+      "ko": "진정되다, 차분해지다 (과거형 calmed down)",
+      "example": "A quiet room helps me calm down.",
+      "exampleKo": "조용한 방은 제가 차분해지게 도와줘요."
     }
   ]
 }
