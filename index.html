@@ -83,6 +83,9 @@
     object-fit: cover;
     flex-shrink: 0;
     background: #FBD900;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .head h1 {
     margin: 0;
@@ -665,6 +668,111 @@
     30% { transform: translateY(-4px); opacity: 1; }
   }
 
+  /* 비공개 관리 창 (상단 얼룩말 5번 탭 → 비밀번호 3712) */
+  .secret-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 58;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgb(0 0 0 / .62);
+  }
+  .secret-modal[hidden] { display: none; }
+  .secret-sheet {
+    width: 100%;
+    max-width: 340px;
+    margin: 0;
+    background: var(--card);
+    border-radius: 22px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .secret-sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .secret-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .secret-close {
+    appearance: none;
+    border: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .secret-pin-input {
+    width: 100%;
+    height: 48px;
+    border: 1.5px solid var(--track);
+    border-radius: 12px;
+    background: var(--ground);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .4em;
+    text-indent: .4em;
+    text-align: center;
+  }
+  .secret-pin-input:focus {
+    outline: none;
+    border-color: var(--key);
+  }
+  .secret-error {
+    margin: 0;
+    font-size: 13px;
+    color: #C93B2B;
+    text-align: center;
+  }
+  .secret-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .secret-btn {
+    flex: 1;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .secret-btn:active { transform: scale(.98); }
+  .secret-btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .secret-btn.ghost {
+    background: var(--fill);
+    color: var(--text);
+  }
+  .secret-stats {
+    margin: 0;
+    padding: 12px 8px;
+    border-radius: 12px;
+    background: var(--fill);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .secret-sheet .insta-btn { margin-top: 0; }
+
   .insta-btn {
     margin-top: 14px;
     width: 100%;
@@ -1034,11 +1142,6 @@
     <section class="card">
       <h3 class="sec-title" id="vocabTitle">핵심 단어 &amp; 표현</h3>
       <div class="vocab-list" id="vocabList"></div>
-      <button type="button" class="insta-btn" id="instaBtn" hidden>인스타 카드 2장 만들기 (4:5)</button>
-    </section>
-
-    <section class="card" id="ownerStats" hidden style="display:none; text-align:center; padding:12px 16px; font-size:13px; color:var(--quiet);">
-      <strong style="color:var(--text);">방문자</strong> · 오늘 <span id="statToday">-</span>명 · 누적 <span id="statTotal">-</span>명 <span style="opacity:.75;">(내 방문 제외)</span>
     </section>
 
     <section class="card chat-card" id="chatCard" aria-label="영작하기">
@@ -1068,6 +1171,32 @@
     <button type="button" class="word-card-ask" id="wordAsk" hidden>궁금한 걸 적어 주세요 →</button>
   </div>
   <button type="button" class="word-card-close" id="wordClose" aria-label="뜻 카드 닫기">×</button>
+</div>
+
+<div class="secret-modal" id="ownerPinModal" hidden role="dialog" aria-modal="true" aria-label="비공개 관리 창 비밀번호">
+  <form class="secret-sheet" id="ownerPinForm" autocomplete="off">
+    <div class="secret-sheet-top">
+      <h3 class="secret-title">비밀번호</h3>
+      <button type="button" class="secret-close" id="ownerPinClose" aria-label="닫기">×</button>
+    </div>
+    <input class="secret-pin-input" id="ownerPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 비밀번호">
+    <p class="secret-error" id="ownerPinError" hidden>비밀번호가 달라요</p>
+    <div class="secret-actions">
+      <button type="button" class="secret-btn ghost" id="ownerPinCancel">취소</button>
+      <button type="submit" class="secret-btn primary">확인</button>
+    </div>
+  </form>
+</div>
+
+<div class="secret-modal" id="ownerModal" hidden role="dialog" aria-modal="true" aria-label="비공개 관리 창">
+  <div class="secret-sheet">
+    <div class="secret-sheet-top">
+      <h3 class="secret-title">관리 창</h3>
+      <button type="button" class="secret-close" id="ownerClose" aria-label="닫기">×</button>
+    </div>
+    <p class="secret-stats">오늘 <span id="statToday">-</span>명 · 누적 <span id="statTotal">-</span>명</p>
+    <button type="button" class="insta-btn" id="instaBtn">인스타 카드 2장 만들기 (4:5)</button>
+  </div>
 </div>
 
 <div class="insta-modal" id="instaModal" hidden role="dialog" aria-modal="true" aria-label="인스타그램 카드 미리보기">
@@ -2175,7 +2304,11 @@
 
   instaTab1.addEventListener('click', function () { showInstaSlide(0); });
   instaTab2.addEventListener('click', function () { showInstaSlide(1); });
-  instaBtn.addEventListener('click', renderInstaCard);
+  instaBtn.addEventListener('click', function () {
+    const owner = document.getElementById('ownerModal');
+    if (owner) owner.hidden = true;
+    renderInstaCard();
+  });
   instaSave.addEventListener('click', function (e) {
     if (window.LookmalNative && typeof window.LookmalNative.saveImage === 'function') {
       e.preventDefault();
@@ -2210,48 +2343,102 @@
 
   retryBtn.addEventListener('click', load);
 
-  // Owner-only features (visible ONLY inside the Android app WebView where LookmalNative is injected)
-  const isOwnerApp = Boolean(window.LookmalNative);
-  if (isOwnerApp) {
-    instaBtn.hidden = false;
-  }
-
-  (function trackAndShowVisitors() {
+  // 비공개 관리 창 — 상단 얼룩말 캐릭터를 2.5초 안에 5번 탭 → 4자리 비밀번호 3712 →
+  // 방문자 수(오늘·누적)와 인스타 카드 만들기 버튼이 숨겨진 관리 창에서만 열린다.
+  (function secretAdminWindow() {
+    const OWNER_PIN = '3712';
     const NS = 'lookmal-english-github-io';
     const BASE = 'https://abacus.jasoncameron.dev';
-    const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
-    const ymd = kstNow.toISOString().slice(0, 10).replace(/-/g, '');
-    const dayKey = 'visitors-' + ymd;
-    const totalKey = 'visitors-total';
+    const avatar = document.querySelector('.brand-avatar');
+    const pinModal = document.getElementById('ownerPinModal');
+    const pinForm = document.getElementById('ownerPinForm');
+    const pinInput = document.getElementById('ownerPinInput');
+    const pinError = document.getElementById('ownerPinError');
+    const pinClose = document.getElementById('ownerPinClose');
+    const pinCancel = document.getElementById('ownerPinCancel');
+    const ownerModal = document.getElementById('ownerModal');
+    const ownerClose = document.getElementById('ownerClose');
+    const todayEl = document.getElementById('statToday');
+    const totalEl = document.getElementById('statTotal');
+    if (!avatar || !pinModal || !ownerModal) return;
 
-    if (isOwnerApp) {
-      const statsEl = document.getElementById('ownerStats');
-      const todayEl = document.getElementById('statToday');
-      const totalEl = document.getElementById('statTotal');
-      if (statsEl) {
-        statsEl.hidden = false;
-        statsEl.style.display = 'block';
-        Promise.all([
-          fetch(BASE + '/get/' + NS + '/' + dayKey).then(function (r) { return r.json(); }).catch(function () { return { value: 0 }; }),
-          fetch(BASE + '/get/' + NS + '/' + totalKey).then(function (r) { return r.json(); }).catch(function () { return { value: 0 }; })
-        ]).then(function (res) {
-          if (todayEl) todayEl.textContent = String((res[0] && res[0].value) || 0);
-          if (totalEl) totalEl.textContent = String((res[1] && res[1].value) || 0);
-        });
-      }
-      return;
+    let taps = [];
+    avatar.addEventListener('click', function () {
+      const now = performance.now();
+      taps = taps.filter(function (t) { return now - t <= 2500; });
+      taps.push(now);
+      if (taps.length >= 5) { taps = []; openPin(); }
+    });
+
+    function kstYmd() {
+      const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+      return kstNow.toISOString().slice(0, 10).replace(/-/g, '');
     }
 
-    // Public web visitor: count once per browser per day (and once total per browser)
+    function openPin() {
+      pinInput.value = '';
+      pinError.hidden = true;
+      pinModal.hidden = false;
+      setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 60);
+    }
+    function closePin() {
+      pinModal.hidden = true;
+      pinInput.value = '';
+      pinError.hidden = true;
+    }
+    function closeOwner() { ownerModal.hidden = true; }
+
+    function loadStats() {
+      todayEl.textContent = '-';
+      totalEl.textContent = '-';
+      const ymd = kstYmd();
+      Promise.all([
+        fetch(BASE + '/get/' + NS + '/visitors-' + ymd).then(function (r) { return r.json(); }).catch(function () { return null; }),
+        fetch(BASE + '/get/' + NS + '/visitors-total').then(function (r) { return r.json(); }).catch(function () { return null; })
+      ]).then(function (res) {
+        if (ownerModal.hidden) return;
+        todayEl.textContent = (res[0] && res[0].value != null) ? String(res[0].value) : '-';
+        totalEl.textContent = (res[1] && res[1].value != null) ? String(res[1].value) : '-';
+      });
+    }
+
+    function openOwner() {
+      closePin();
+      ownerModal.hidden = false;
+      loadStats();
+    }
+
+    pinForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const code = String(pinInput.value || '').trim();
+      if (code === OWNER_PIN) { openOwner(); return; }
+      pinError.hidden = false;
+      pinInput.value = '';
+      try { pinInput.focus(); } catch (e2) {}
+    });
+    pinInput.addEventListener('input', function () { pinError.hidden = true; });
+    pinClose.addEventListener('click', closePin);
+    pinCancel.addEventListener('click', closePin);
+    pinModal.addEventListener('click', function (e) { if (e.target === pinModal) closePin(); });
+    ownerClose.addEventListener('click', closeOwner);
+    ownerModal.addEventListener('click', function (e) { if (e.target === ownerModal) closeOwner(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (!pinModal.hidden) closePin();
+      if (!ownerModal.hidden) closeOwner();
+    });
+
+    // 방문자 집계: 브라우저(앱 WebView 포함)당 하루 1회 · 전체 1회
     try {
+      const ymd = kstYmd();
       const lsDay = 'lookmal_seen_' + ymd;
       if (!localStorage.getItem(lsDay)) {
         localStorage.setItem(lsDay, '1');
-        fetch(BASE + '/hit/' + NS + '/' + dayKey).catch(function () {});
+        fetch(BASE + '/hit/' + NS + '/visitors-' + ymd).catch(function () {});
       }
       if (!localStorage.getItem('lookmal_seen_total')) {
         localStorage.setItem('lookmal_seen_total', '1');
-        fetch(BASE + '/hit/' + NS + '/' + totalKey).catch(function () {});
+        fetch(BASE + '/hit/' + NS + '/visitors-total').catch(function () {});
       }
     } catch (e) {}
   })();

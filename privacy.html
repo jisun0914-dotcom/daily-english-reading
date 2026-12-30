@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 | 룩말영어</title>
+<meta name="description" content="룩말영어(kr.lookmal.dailyreading) 개인정보처리방침">
+<meta name="theme-color" content="#FFF9E0">
+<link rel="icon" type="image/png" href="zebra.png">
+<link rel="apple-touch-icon" href="zebra.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --bg: #FFF9E0;
+  --bg-top: #FFF3B8;
+  --card: #FFFFFF;
+  --card-soft: #FFFDF2;
+  --accent: #FBD900;
+  --accent-soft: rgba(251, 217, 0, .16);
+  --accent-line: rgba(251, 217, 0, .55);
+  --line: rgba(31, 28, 20, .10);
+  --text: #1F1C14;
+  --text-dim: #4A4434;
+  --muted: #7A7059;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.78;
+  letter-spacing: -0.01em;
+  background:
+    radial-gradient(120% 55% at 50% 0%, var(--bg-top) 0%, rgba(255, 243, 184, 0) 62%),
+    var(--bg);
+  background-attachment: fixed;
+}
+a { color: #8A6D00; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
+
+.hero { text-align: center; padding: 12px 0 22px; }
+.hero img { width: 78px; height: 78px; border-radius: 22px; object-fit: cover; background: #FBD900; box-shadow: 0 8px 26px rgba(31, 28, 20, .14), 0 0 0 1px var(--line); }
+.hero .app { margin: 14px 0 2px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.hero .dev { margin: 0; color: var(--muted); font-size: 13px; }
+.hero h1 { margin: 18px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+main {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 22px 30px;
+  box-shadow: 0 12px 40px rgba(31, 28, 20, .08);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 0 0 8px;
+}
+.meta div { background: var(--card-soft); padding: 11px 13px; min-width: 0; }
+.meta b { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; margin-bottom: 2px; }
+.meta span { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+
+h2 {
+  margin: 30px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+h2:first-of-type { margin-top: 22px; }
+h3 { margin: 20px 0 6px; font-size: 15px; font-weight: 700; color: #6E5700; }
+p { margin: 8px 0; color: var(--text-dim); }
+ul, ol { margin: 8px 0; padding-left: 20px; color: var(--text-dim); }
+li { margin: 5px 0; }
+li::marker { color: #B59A00; }
+strong { color: var(--text); font-weight: 600; }
+.lead { margin: 0 0 18px; color: var(--text); font-size: 15.5px; word-break: keep-all; }
+
+.table-scroll { margin: 12px 0 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; line-height: 1.65; }
+th, td { border: 1px solid var(--line); padding: 10px 11px; text-align: left; vertical-align: top; color: var(--text-dim); }
+th { background: var(--accent-soft); color: var(--text); font-weight: 700; white-space: nowrap; }
+td strong { display: block; color: var(--text); margin-bottom: 2px; }
+
+.note {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--text);
+  font-size: 14px;
+  word-break: keep-all;
+}
+.note b { color: var(--text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; list-style: none; padding: 0; }
+.chips li {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.contact {
+  display: inline-block;
+  margin: 6px 0 2px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #1F1C14;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 14.5px;
+}
+.date {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot { margin-top: 22px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
+.foot a { color: var(--text-dim); text-decoration: none; }
+
+@media (min-width: 600px) {
+  .wrap { padding: 44px 24px 80px; }
+  main { padding: 34px 34px 36px; }
+  .meta { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hero img { width: 88px; height: 88px; }
+}
+@media (max-width: 380px) {
+  .meta { grid-template-columns: 1fr; }
+  main { padding: 22px 16px 26px; }
+}
+@media (max-width: 600px) {
+  .table-scroll { overflow-x: visible; }
+  table { min-width: 0; display: block; font-size: 13.5px; }
+  thead { display: none; }
+  tbody { display: block; }
+  tr {
+    display: block;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card-soft);
+  }
+  td {
+    display: block;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 9px 13px;
+  }
+  tr td:last-child { border-bottom: 0; }
+  tr td:first-child { background: var(--accent-soft); padding: 8px 13px; }
+  tr td:first-child strong { display: inline; color: var(--text); font-size: 14px; margin: 0; }
+  td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img src="zebra.png" alt="룩말영어 아이콘">
+    <p class="app">룩말영어</p>
+    <p class="dev">개발자 lookmal</p>
+    <h1>개인정보처리방침</h1>
+  </header>
+
+  <main>
+    <p class="lead">룩말영어(이하 “앱”)는 매일 한 페이지씩 영어 지문을 읽고, 듣고, 영작해 보는 학습 앱입니다.
+      앱은 회원가입과 로그인이 없으며, 학습 기록과 영작 대화는 이용자의 기기 안에만 저장됩니다.
+      이 방침은 앱이 어떤 정보를 어떤 목적으로 다루고, 얼마 동안 보관하며, 이용자가 어떻게 삭제할 수 있는지 알려 드립니다.</p>
+
+    <div class="meta">
+      <div><b>서비스명</b><span>룩말영어</span></div>
+      <div><b>개발자</b><span>lookmal</span></div>
+      <div><b>시행일</b><span>2026년 12월 30일</span></div>
+      <div><b>문의처</b><span>jisun0914@naver.com</span></div>
+    </div>
+
+    <h2>1. 수집·이용하는 정보</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>무엇을</th><th>어떻게·어디에</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>학습·대화 기록</strong></td>
+            <td data-label="무엇을">오늘의 지문별 영작·질문 내용과 AI 답변, 기기에 임시 저장한 단어 뜻</td>
+            <td data-label="어떻게·어디에">이용자 기기 내부(localStorage)에만 저장됩니다. 개발자의 서버나 회원 DB에는 저장하지 않으며, 앱 데이터 삭제 또는 앱 삭제 시 함께 삭제됩니다.</td>
+          </tr>
+          <tr>
+            <td><strong>AI 영작·질문 피드백</strong></td>
+            <td data-label="무엇을">이용자가 입력한 영문장·질문, 최근 영작 대화 내용, 오늘의 지문·핵심 표현(교정에 필요한 범위)</td>
+            <td data-label="어떻게·어디에">이용자가 영작하기 대화창에 입력한 때에 한해 <strong>Supabase Edge Function(<code>reading-tutor</code>)</strong>을 거쳐 <strong>Google Gemini API</strong>로 전달되어 교정·답변을 만듭니다. 개발자의 DB에 따로 보관하지 않으며, 대화 기록은 이용자 기기에만 남습니다.</td>
+          </tr>
+          <tr>
+            <td><strong>방문자 통계</strong></td>
+            <td data-label="무엇을">개인을 식별할 수 없는 방문 횟수(오늘·누적 숫자)</td>
+            <td data-label="어떻게·어디에"><strong>abacus.jasoncameron.dev</strong>의 단순 집계 카운터(숫자를 1씩 더하는 방식)로, 브라우저(앱 이용 기기 포함)당 하루 1회·전체 1회만 올라갑니다. 이름·전화번호·계정·기기 식별자 등 개인을 식별하는 정보는 함께 보내지 않습니다.</td>
+          </tr>
+          <tr>
+            <td><strong>갤러리 저장<br>(선택)</strong></td>
+            <td data-label="무엇을">인스타 카드 이미지(PNG)</td>
+            <td data-label="어떻게·어디에">이용자가 인스타 카드의 <strong>이 장 저장</strong>을 누를 때에만 기기 갤러리(<code>Pictures/룩말영어</code>)에 이미지를 저장합니다. 저장 권한은 Android 9 이하에서만 필요할 때 요청하며, 이미지는 기기 밖으로 전송되지 않습니다.</td>
+          </tr>
+          <tr>
+            <td><strong>음성 읽기<br>(TTS)</strong></td>
+            <td data-label="무엇을">본문·표현·예문의 영어 문장 텍스트</td>
+            <td data-label="어떻게·어디에">듣기·스피커 버튼을 누르면 기기에 설치된 음성 엔진(Android TextToSpeech·브라우저 음성 합성)이 문장을 읽어 줍니다. 개발자는 음성 데이터를 수집·저장하지 않습니다.</td>
+          </tr>
+          <tr>
+            <td><strong>홈 화면 위젯</strong></td>
+            <td data-label="무엇을">오늘의 독해 요약(Day 번호·제목)과 선택한 재생 속도</td>
+            <td data-label="어떻게·어디에">위젯과 앱이 GitHub Pages에서 오늘의 지문 정보(<code>today.json</code>)와 음원을 받아 기기에 캐시합니다. 선택한 재생 속도는 기기 내부에만 저장됩니다.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>위 정보는 앱의 기능 제공(독해·듣기 재생, AI 영작 피드백, 카드 저장, 위젯 표시)과 서비스 개선을 위한 단순 통계 확인 목적으로만 이용합니다.</p>
+
+    <h2>2. 수집하지 않는 정보</h2>
+    <p>룩말영어는 다음 정보를 수집하지 않습니다.</p>
+    <ul class="chips">
+      <li>회원가입·로그인 정보</li>
+      <li>이름·전화번호·이메일 주소</li>
+      <li>위치 정보</li>
+      <li>연락처·통화·문자</li>
+      <li>카메라·마이크</li>
+      <li>사진·파일 목록</li>
+      <li>광고 식별자</li>
+    </ul>
+    <p>앱은 인터넷 연결(지문·음원·AI 답변 받기)과 재생 알림·홈 화면 위젯 표시를 위해서만 권한을 사용합니다.
+      인스타 카드 갤러리 저장은 이용자가 직접 누를 때에만 기기 안에서 처리되며, 어디로도 전송되지 않습니다.</p>
+
+    <h2>3. 보유 및 이용 기간, 삭제 방법</h2>
+    <ul>
+      <li><strong>학습·대화 기록</strong> — 이용자 기기에만 보관합니다. 앱 안에서 기기의 저장 공간을 비우거나, <strong>설정 &gt; 애플리케이션 &gt; 룩말영어 &gt; 저장공간 &gt; 데이터 삭제</strong>, 또는 <strong>앱 삭제</strong>로 즉시 삭제됩니다.</li>
+      <li><strong>AI 영작·질문 피드백으로 전달된 내용</strong> — 답변을 만드는 목적에만 사용하며 개발자의 DB에 보관하지 않습니다. 통신 구간은 암호화(HTTPS)됩니다.</li>
+      <li><strong>갤러리 저장 이미지</strong> — 이용자 기기의 갤러리에만 남으며, 갤러리 앱에서 언제든지 삭제할 수 있습니다.</li>
+      <li><strong>방문자 통계</strong> — 개인을 식별할 수 없는 합계 숫자만 누적 집계로 유지되며, 특정 개인의 기록으로 남지 않아 개별 삭제 대상이 없습니다.</li>
+    </ul>
+
+    <h2>4. 제3자 제공 및 처리 위탁</h2>
+    <p>룩말영어는 이용자의 개인정보를 판매하지 않으며, 아래의 서비스를 기능 제공에 필요한 범위에서만 이용합니다.</p>
+    <ul>
+      <li><strong>Supabase Edge Function · Google Gemini API</strong> — 영작하기 대화창에서 이용자가 입력한 문장·질문과 최근 대화, 오늘의 지문·표현을 전달해 교정·답변을 생성합니다.</li>
+      <li><strong>abacus.jasoncameron.dev</strong> — 개인을 식별하지 않는 방문 횟수 카운터만 기록합니다.</li>
+      <li><strong>GitHub Pages</strong> — 오늘의 지문·해석·음원·앱 페이지를 내려받는 공개 웹 호스팅입니다. 접속 시 IP 주소 등이 서비스 제공자(GitHub)의 정책에 따라 처리될 수 있습니다.</li>
+      <li><strong>Google Play</strong> — 앱 설치·업데이트와 (안내·결제가 제공되는 경우) 인앱 결제를 Google Play가 처리합니다. 개발자는 카드번호·계좌 등 결제 수단 정보를 수집·저장하지 않습니다.</li>
+    </ul>
+
+    <h2>5. 이용자의 권리와 문의</h2>
+    <p>이용자는 언제든지 기기에 저장된 학습·대화 기록과 갤러리 이미지를 직접 확인·삭제할 수 있습니다.
+      개인정보 처리에 관한 문의, 불편 사항, 삭제 요청은 아래 메일로 연락해 주세요.</p>
+    <p><a class="contact" href="mailto:jisun0914@naver.com">jisun0914@naver.com</a></p>
+
+    <h2>6. 방침의 변경</h2>
+    <p>이 방침이 바뀌면 변경 내용과 시행일을 이 페이지에 게시합니다. 중요한 변경이 있는 경우 앱 업데이트 안내 등으로 알려 드립니다.</p>
+
+    <p class="date">공고일 및 시행일: 2026년 12월 30일</p>
+  </main>
+
+  <footer class="foot">
+    룩말영어 · lookmal · <a href="mailto:jisun0914@naver.com">jisun0914@naver.com</a><br>
+    <a href="./">룩말영어 열기</a>
+  </footer>
+</div>
+</body>
+</html>
