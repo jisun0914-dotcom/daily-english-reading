@@ -1,39 +1,39 @@
 {
-  "day": 8,
-  "date": "2026-12-30",
-  "category": "심리·뇌과학",
+  "day": 9,
+  "date": "2026-12-31",
+  "category": "동물·자연",
   "level": "A2~B1",
-  "title": "Why Sleep Helps You Remember Better",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day8.mp3",
-  "durationSeconds": 134,
+  "title": "Why Penguins Stand Together in the Cold",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day9.mp3",
+  "durationSeconds": 142,
   "paragraphs": [
-    "Many people stay up late when they have a big test or an important meeting. They think more study time always gives better results. However, brain scientists say sleep is actually part of learning. Without enough rest, your brain cannot keep new information well.",
-    "When you fall asleep, your brain does not just turn off. Instead, it quietly gets busy like a night worker. It sorts out everything you saw and heard during the day. Useful memories move to a safe place, while small details slowly fade away.",
-    "Sleep also helps your mind calm down and feel fresh again. People who sleep well often solve problems faster the next morning. Even a short nap of twenty minutes can boost your focus. So if you want to remember more, going to bed on time may be your best strategy."
+    "Antarctica is one of the coldest places on Earth. Strong winds blow across the ice all winter. Even in this freezing weather, emperor penguins stay warm without a house. How do they do it? They stand very close together in a giant circle.",
+    "The penguins on the outside feel the coldest wind first. However, they do not stay there for long. They slowly take turns moving toward the center. Inside the group, the air is much warmer because they share their body heat. Step by step, every penguin gets a chance to rest in the middle.",
+    "Scientists watched thousands of penguins move like a slow wave. Nobody fights, and nobody is left alone in the storm. By working together, these birds survive some of the hardest winters on our planet. Sometimes, staying warm is really about helping each other."
   ],
   "translation": [
-    "많은 사람들이 큰 시험이나 중요한 회의가 있으면 밤늦게까지 깨어 있습니다. 공부 시간이 많을수록 항상 더 좋은 결과가 나온다고 생각하죠. 하지만 뇌 과학자들은 잠도 사실은 학습의 일부라고 말합니다. 충분한 휴식이 없으면 뇌는 새로운 정보를 잘 간직하지 못합니다.",
-    "잠이 들면 뇌는 그냥 꺼지지 않습니다. 대신 야간 근무자처럼 조용히 바빠집니다. 하루 동안 보고 들은 모든 것을 정리합니다. 쓸모 있는 기억은 안전한 곳으로 옮기고, 사소한 세부는 천천히 희미해집니다.",
-    "잠은 또한 마음이 차분해지고 다시 개운해지도록 도와줍니다. 잘 잔 사람들은 다음 날 아침 문제를 더 빨리 푸는 경우가 많습니다. 고작 20분의 짧은 낮잠도 집중력을 높여 줄 수 있습니다. 그러니 더 많이 기억하고 싶다면 제시간에 잠자리에 드는 것이 최고의 전략일 수 있습니다."
+    "남극은 지구에서 가장 추운 곳 중 하나입니다. 겨우내 얼음 위로 강한 바람이 불죠. 이렇게 얼어붙는 날씨 속에서도 황제펭귄은 집 없이 따뜻하게 지냅니다. 어떻게 그렇게 할까요? 거대한 원을 만들어 서로 아주 가까이 붙어 섭니다.",
+    "바깥쪽에 선 펭귄들이 가장 차가운 바람을 먼저 맞습니다. 하지만 그곳에 오래 머물지 않습니다. 천천히 번갈아 가며 안쪽으로 이동하죠. 무리 안쪽은 서로의 체온을 나누기 때문에 공기가 훨씬 따뜻합니다. 한 걸음씩, 모든 펭귄이 가운데서 쉴 기회를 얻습니다.",
+    "과학자들은 수천 마리의 펭귄이 느린 파도처럼 움직이는 모습을 관찰했습니다. 아무도 싸우지 않고, 폭풍 속에 혼자 남겨지는 펭귄도 없습니다. 함께 힘을 모음으로써 이 새들은 지구에서 가장 혹독한 겨울을 견뎌 냅니다. 때로는 따뜻함을 지키는 일이 결국 서로를 돕는 일입니다."
   ],
   "vocab": [
     {
-      "en": "stay up",
-      "ko": "늦게까지 안 자다 (과거형 stayed up)",
-      "example": "Don't stay up too late tonight.",
-      "exampleKo": "오늘 밤엔 너무 늦게까지 깨어 있지 마세요."
+      "en": "stay warm",
+      "ko": "따뜻하게 지내다 (과거형 stayed warm)",
+      "example": "We drink hot tea to stay warm.",
+      "exampleKo": "우리는 따뜻하게 지내려고 따뜻한 차를 마셔요."
     },
     {
-      "en": "sort out",
-      "ko": "정리하다, 분류하다 (과거형 sorted out)",
-      "example": "My brain sorts out new memories.",
-      "exampleKo": "내 뇌는 새로운 기억을 정리해요."
+      "en": "take turns",
+      "ko": "번갈아 하다 (과거형 took turns)",
+      "example": "We take turns walking the dog.",
+      "exampleKo": "우리는 번갈아 강아지를 산책시켜요."
     },
     {
-      "en": "calm down",
-      "ko": "진정되다, 차분해지다 (과거형 calmed down)",
-      "example": "A quiet room helps me calm down.",
-      "exampleKo": "조용한 방은 제가 차분해지게 도와줘요."
+      "en": "work together",
+      "ko": "함께 힘을 모으다 (과거형 worked together)",
+      "example": "Small teams work together very well.",
+      "exampleKo": "작은 팀들은 아주 잘 협력해요."
     }
   ]
 }
