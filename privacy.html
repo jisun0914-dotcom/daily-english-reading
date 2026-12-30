@@ -95,7 +95,9 @@ strong { color: var(--text); font-weight: 600; }
 table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; line-height: 1.65; }
 th, td { border: 1px solid var(--line); padding: 10px 11px; text-align: left; vertical-align: top; color: var(--text-dim); }
 th { background: var(--accent-soft); color: var(--text); font-weight: 700; white-space: nowrap; }
-td strong { display: block; color: var(--text); margin-bottom: 2px; }
+td strong { color: var(--text); font-weight: 700; }
+td:first-child strong { display: block; margin-bottom: 2px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: var(--accent-soft); padding: 1px 5px; border-radius: 6px; }
 
 .note {
   margin: 14px 0;
@@ -171,7 +173,7 @@ td strong { display: block; color: var(--text); margin-bottom: 2px; }
   }
   tr td:last-child { border-bottom: 0; }
   tr td:first-child { background: var(--accent-soft); padding: 8px 13px; }
-  tr td:first-child strong { display: inline; color: var(--text); font-size: 14px; margin: 0; }
+  tr td:first-child strong { display: inline; margin: 0; }
   td[data-label]::before {
     content: attr(data-label);
     display: block;
