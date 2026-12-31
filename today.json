@@ -1,39 +1,39 @@
 {
-  "day": 9,
-  "date": "2026-12-31",
-  "category": "동물·자연",
+  "day": 10,
+  "date": "2027-01-01",
+  "category": "과학·우주",
   "level": "A2~B1",
-  "title": "Why Penguins Stand Together in the Cold",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day9.mp3",
-  "durationSeconds": 142,
+  "title": "Why New Year's Day Starts at Different Times",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day10.mp3",
+  "durationSeconds": 147,
   "paragraphs": [
-    "Antarctica is one of the coldest places on Earth. Strong winds blow across the ice all winter. Even in this freezing weather, emperor penguins stay warm without a house. How do they do it? They stand very close together in a giant circle.",
-    "The penguins on the outside feel the coldest wind first. However, they do not stay there for long. They slowly take turns moving toward the center. Inside the group, the air is much warmer because they share their body heat. Step by step, every penguin gets a chance to rest in the middle.",
-    "Scientists watched thousands of penguins move like a slow wave. Nobody fights, and nobody is left alone in the storm. By working together, these birds survive some of the hardest winters on our planet. Sometimes, staying warm is really about helping each other."
+    "Every January 1st, people around the world celebrate the new year. However, they do not celebrate at the same time. When people in Seoul watch the sunrise, people in New York are still eating dinner on December 31st. Why does this happen? It all happens because Earth slowly turns around like a spinning ball.",
+    "Our planet makes one full turn every 24 hours. Because of this, sunlight hits only one side of Earth at a time. To keep our clocks simple, people divided the world into 24 time zones. So the exact moment a new year begins depends on where you live on the map.",
+    "Small islands in the Pacific Ocean are the first to greet the new year. Hours later, cities in Asia, Europe, and the Americas catch up one by one. In fact, Earth takes about 26 hours for every country to enter January 1st. Even though our clocks are different, everyone shares the same fresh start."
   ],
   "translation": [
-    "남극은 지구에서 가장 추운 곳 중 하나입니다. 겨우내 얼음 위로 강한 바람이 불죠. 이렇게 얼어붙는 날씨 속에서도 황제펭귄은 집 없이 따뜻하게 지냅니다. 어떻게 그렇게 할까요? 거대한 원을 만들어 서로 아주 가까이 붙어 섭니다.",
-    "바깥쪽에 선 펭귄들이 가장 차가운 바람을 먼저 맞습니다. 하지만 그곳에 오래 머물지 않습니다. 천천히 번갈아 가며 안쪽으로 이동하죠. 무리 안쪽은 서로의 체온을 나누기 때문에 공기가 훨씬 따뜻합니다. 한 걸음씩, 모든 펭귄이 가운데서 쉴 기회를 얻습니다.",
-    "과학자들은 수천 마리의 펭귄이 느린 파도처럼 움직이는 모습을 관찰했습니다. 아무도 싸우지 않고, 폭풍 속에 혼자 남겨지는 펭귄도 없습니다. 함께 힘을 모음으로써 이 새들은 지구에서 가장 혹독한 겨울을 견뎌 냅니다. 때로는 따뜻함을 지키는 일이 결국 서로를 돕는 일입니다."
+    "매년 1월 1일, 전 세계 사람들이 새해를 기념합니다. 하지만 모두가 같은 시간에 기념하는 것은 아닙니다. 서울 사람들이 일출을 볼 때, 뉴욕 사람들은 아직 12월 31일 저녁을 먹고 있죠. 왜 이런 일이 생길까요? 지구가 팽이처럼 천천히 빙글 돌기 때문입니다.",
+    "우리 지구는 24시간마다 한 바퀴를 완전히 돕니다. 이 때문에 햇빛은 한 번에 지구의 한쪽 면만 비춥니다. 시계를 간단하게 맞추려고 사람들은 세계를 24개의 시간대로 나누었습니다. 그래서 새해가 시작되는 정확한 순간은 지도에서 어디에 사느냐에 달려 있습니다.",
+    "태평양의 작은 섬들이 가장 먼저 새해를 맞이합니다. 몇 시간 뒤 아시아, 유럽, 아메리카의 도시들이 하나씩 따라잡습니다. 사실 모든 나라가 1월 1일에 들어가기까지 약 26시간이 걸립니다. 비록 시계는 달라도, 모두가 똑같은 새로운 시작을 함께 나눕니다."
   ],
   "vocab": [
     {
-      "en": "stay warm",
-      "ko": "따뜻하게 지내다 (과거형 stayed warm)",
-      "example": "We drink hot tea to stay warm.",
-      "exampleKo": "우리는 따뜻하게 지내려고 따뜻한 차를 마셔요."
+      "en": "turn around",
+      "ko": "빙글 돌다, 회전하다 (과거형 turned around)",
+      "example": "The children turn around and laugh.",
+      "exampleKo": "아이들이 빙글 돌며 웃어요."
     },
     {
-      "en": "take turns",
-      "ko": "번갈아 하다 (과거형 took turns)",
-      "example": "We take turns walking the dog.",
-      "exampleKo": "우리는 번갈아 강아지를 산책시켜요."
+      "en": "depend on",
+      "ko": "~에 달려 있다 (과거형 depended on)",
+      "example": "Our weekend plan depends on the weather.",
+      "exampleKo": "우리 주말 계획은 날씨에 달려 있어요."
     },
     {
-      "en": "work together",
-      "ko": "함께 힘을 모으다 (과거형 worked together)",
-      "example": "Small teams work together very well.",
-      "exampleKo": "작은 팀들은 아주 잘 협력해요."
+      "en": "catch up",
+      "ko": "따라잡다 (과거형 caught up)",
+      "example": "I walked fast to catch up with you.",
+      "exampleKo": "너를 따라잡으려고 빨리 걸었어요."
     }
   ]
 }
