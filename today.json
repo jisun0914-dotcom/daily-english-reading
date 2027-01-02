@@ -1,96 +1,98 @@
 {
-  "day": 11,
-  "date": "2027-01-02",
-  "category": "여행·세계도시",
+  "day": 12,
+  "date": "2027-01-03",
+  "category": "예술·디자인·건축",
   "level": "A2~B1",
-  "title": "Why Streets in Venice Have No Cars",
-  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day11.mp3",
-  "durationSeconds": 145,
-  "sentenceTimings": [
-    {
-      "text": "Imagine waking up to the sound of water instead of car horns.",
-      "start": 1.81,
-      "end": 7.08
-    },
-    {
-      "text": "In Venice, Italy, there are no cars, buses, or motorcycles in the old city center.",
-      "start": 8.19,
-      "end": 14.41
-    },
-    {
-      "text": "Instead, the city is built on more than 100 small islands connected by canals.",
-      "start": 15.42,
-      "end": 21.6
-    },
-    {
-      "text": "To get around, people walk over little bridges or ride water buses every day.",
-      "start": 22.52,
-      "end": 27.48
-    },
-    {
-      "text": "Because there are no cars, life in Venice moves at a different pace.",
-      "start": 28.85,
-      "end": 33.41
-    },
-    {
-      "text": "Workers carry fresh food and heavy boxes on boats and hand carts.",
-      "start": 34.79,
-      "end": 39.88
-    },
-    {
-      "text": "Mail carriers and even fire trucks travel on the water, too.",
-      "start": 40.89,
-      "end": 45.24
-    },
-    {
-      "text": "Without busy traffic, visitors naturally slow down and notice the quiet beauty around every corner.",
-      "start": 46.76,
-      "end": 54.23
-    },
-    {
-      "text": "Living without cars is not always easy, especially when it rains or when you are in a hurry.",
-      "start": 55.45,
-      "end": 61.74
-    },
-    {
-      "text": "Still, walking beside the canals helps people enjoy the moment.",
-      "start": 62.66,
-      "end": 66.6
-    },
-    {
-      "text": "When the evening lights shine on the water, the whole city can feel like a painting from the past.",
-      "start": 67.56,
-      "end": 73.89
-    }
-  ],
+  "title": "Why Gaudí's Famous Church Looks Like a Forest",
+  "audioUrl": "https://jisun0914-dotcom.github.io/daily-english-reading/day12.mp3",
+  "durationSeconds": 123,
   "paragraphs": [
-    "Imagine waking up to the sound of water instead of car horns. In Venice, Italy, there are no cars, buses, or motorcycles in the old city center. Instead, the city is built on more than 100 small islands connected by canals. To get around, people walk over little bridges or ride water buses every day.",
-    "Because there are no cars, life in Venice moves at a different pace. Workers carry fresh food and heavy boxes on boats and hand carts. Mail carriers and even fire trucks travel on the water, too. Without busy traffic, visitors naturally slow down and notice the quiet beauty around every corner.",
-    "Living without cars is not always easy, especially when it rains or when you are in a hurry. Still, walking beside the canals helps people enjoy the moment. When the evening lights shine on the water, the whole city can feel like a painting from the past."
+    "Have you ever seen a church that looks more like a forest than a building? In Barcelona, Spain, there is a famous church called the Sagrada Familia. Its tall towers stand out against the blue sky, and its shape looks full of life.",
+    "The architect, Antoni Gaudí, loved nature more than straight lines. He noticed that trees, leaves, and seashells are never completely flat. So he designed stone columns that spread out like tree branches to hold up the high ceiling.",
+    "When sunlight shines through the stained glass windows, bright colors dance across the floor. In the morning, cool blues and greens fill one side. In the afternoon, warm reds and oranges glow on the other side, where light and shadow come together.",
+    "Gaudí began working on this project in 1883, and workers are still finishing it today. Even without straight walls, his dream reminds us that nature can be the greatest teacher of design."
   ],
   "translation": [
-    "자동차 경적 소리 대신 물소리에 눈을 뜨는 모습을 상상해 보세요. 이탈리아 베네치아의 구시가지에는 자동차도, 버스도, 오토바이도 없습니다. 대신 이 도시는 운하로 이어진 100개가 넘는 작은 섬 위에 세워져 있죠. 이곳 사람들은 돌아다닐 때 작은 다리를 걸어 건너거나 매일 수상 버스를 탑니다.",
-    "차가 없기 때문에 베네치아의 일상은 다른 속도로 흘러갑니다. 일하는 사람들은 신선한 식재료와 무거운 상자를 배나 손수레로 나릅니다. 우편배달부도, 심지어 소방차도 물 위로 이동하죠. 복잡한 교통 체증이 없어서 방문객들은 자연스럽게 속도를 줄이고 골목 곳곳의 조용한 아름다움을 알아차리게 됩니다.",
-    "차 없이 사는 것이 늘 쉽지만은 않습니다. 특히 비가 오거나 바쁠 때는 더욱 그렇죠. 그래도 운하 옆을 걷는 것은 사람들이 그 순간을 즐기게 도와줍니다. 저녁 불빛이 물 위에 비칠 때, 도시 전체가 옛 그림 속 풍경처럼 느껴질 수 있습니다."
+    "건물보다 숲을 더 닮은 성당을 본 적이 있나요? 스페인 바르셀로나에는 사그라다 파밀리아라는 유명한 성당이 있습니다. 높은 탑들은 파란 하늘을 배경으로 눈에 띄고, 전체 모양은 생기로 가득해 보입니다.",
+    "건축가 안토니 가우디는 직선보다 자연을 더 사랑했습니다. 그는 나무, 나뭇잎, 조개껍데기가 절대 완전히 평평하지 않다는 점에 주목했습니다. 그래서 그는 높은 천장을 지탱하기 위해 나뭇가지처럼 뻗어 나가는 돌기둥을 설계했습니다.",
+    "햇빛이 스테인드글라스 창문을 통과해 비치면, 밝은 색깔들이 바닥 위에서 춤을 춥니다. 아침에는 시원한 파란색과 초록색이 한쪽을 가득 채웁니다. 오후에는 빛과 그림자가 하나로 어우러지는 반대쪽에서 따뜻한 빨간색과 주황색이 빛납니다.",
+    "가우디는 1883년에 이 작업을 시작했고, 작업자들은 오늘날에도 여전히 이를 마무리하고 있습니다. 반듯한 벽이 없어도, 그의 꿈은 자연이 디자인의 가장 위대한 스승이 될 수 있다는 사실을 우리에게 일깨워 줍니다."
   ],
   "vocab": [
     {
-      "en": "get around",
-      "ko": "돌아다니다, 이동하다 (과거형 got around)",
-      "example": "We get around the city by subway.",
-      "exampleKo": "우리는 지하철로 도시를 돌아다녀요."
+      "en": "stand out",
+      "ko": "눈에 띄다, 두드러지다",
+      "example": "Her bright red coat stands out in the crowd.",
+      "exampleKo": "그녀의 밝은 빨간 코트는 사람들 사이에서 눈에 띈다."
     },
     {
-      "en": "slow down",
-      "ko": "속도를 줄이다, 천천히 움직이다 (과거형 slowed down)",
-      "example": "Please slow down near the school gate.",
-      "exampleKo": "학교 정문 근처에서는 속도를 줄여 주세요."
+      "en": "hold up",
+      "ko": "지탱하다, 버티다",
+      "example": "These strong stone pillars hold up the roof.",
+      "exampleKo": "이 튼튼한 돌기둥들이 지붕을 지탱한다."
     },
     {
-      "en": "feel like",
-      "ko": "~처럼 느껴지다 (과거형 felt like)",
-      "example": "Today felt like a sunny spring day.",
-      "exampleKo": "오늘은 햇살 좋은 봄날처럼 느껴졌어요."
+      "en": "come together",
+      "ko": "하나로 어우러지다, 모이다",
+      "example": "Light and color come together in this room.",
+      "exampleKo": "이 방에서는 빛과 색이 하나로 어우러진다."
+    }
+  ],
+  "sentenceTimings": [
+    {
+      "text": "Have you ever seen a church that looks more like a forest than a building?",
+      "start": 1.47,
+      "end": 5.96
+    },
+    {
+      "text": "In Barcelona, Spain, there is a famous church called the Sagrada Familia.",
+      "start": 6.8,
+      "end": 12.17
+    },
+    {
+      "text": "Its tall towers stand out against the blue sky, and its shape looks full of life.",
+      "start": 13.01,
+      "end": 18.94
+    },
+    {
+      "text": "The architect, Antoni Gaudí, loved nature more than straight lines.",
+      "start": 19.78,
+      "end": 25.54
+    },
+    {
+      "text": "He noticed that trees, leaves, and seashells are never completely flat.",
+      "start": 26.38,
+      "end": 31.87
+    },
+    {
+      "text": "So he designed stone columns that spread out like tree branches to hold up the high ceiling.",
+      "start": 32.71,
+      "end": 38.89
+    },
+    {
+      "text": "When sunlight shines through the stained glass windows, bright colors dance across the floor.",
+      "start": 39.73,
+      "end": 45.65
+    },
+    {
+      "text": "In the morning, cool blues and greens fill one side.",
+      "start": 46.49,
+      "end": 51.02
+    },
+    {
+      "text": "In the afternoon, warm reds and oranges glow on the other side, where light and shadow come together.",
+      "start": 51.86,
+      "end": 59.54
+    },
+    {
+      "text": "Gaudí began working on this project in 1883, and workers are still finishing it today.",
+      "start": 60.38,
+      "end": 66.94
+    },
+    {
+      "text": "Even without straight walls, his dream reminds us that nature can be the greatest teacher of design.",
+      "start": 67.78,
+      "end": 74.25
     }
   ]
 }
