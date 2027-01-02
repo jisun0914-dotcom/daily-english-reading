@@ -3443,6 +3443,7 @@
       lpSentEl = null;
       lpPointerId = null;
       suppressPassageClick = true;
+      setTimeout(function () { suppressPassageClick = false; }, 800);
       const idx = firedEl.dataset ? firedEl.dataset.sent : undefined;
       if (idx === undefined || !loopTimingAt(Number(idx))) return; // 타임스탬프 없는 날은 조용히 무시
       try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
@@ -3462,6 +3463,7 @@
   }
 
   const passageWrap = document.getElementById('passage');
+  document.addEventListener('pointerdown', function () { suppressPassageClick = false; }, true);
   passageWrap.addEventListener('pointerdown', onPassagePointerDown);
   passageWrap.addEventListener('pointermove', onPassagePointerMove);
   passageWrap.addEventListener('pointerup', onPassagePointerEnd);
