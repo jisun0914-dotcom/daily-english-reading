@@ -862,6 +862,46 @@
   .passage .kw.sel { background: var(--tap-hl); }
   .passage .kw.sel .w { background: transparent; }
 
+  /* Long-press a sentence → loop just that sentence */
+  .passage .sent {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-color 140ms ease-out, box-shadow 140ms ease-out;
+  }
+  .passage .sent.sentence-looping {
+    background: rgb(251 217 0 / .40);
+    box-shadow: 0 0 0 2px rgb(251 217 0 / .40);
+  }
+  .loop-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+  .loop-chip {
+    appearance: none;
+    border: 0;
+    min-height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--track);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .loop-chip:active { transform: scale(.97); }
+
   .word-card {
     position: fixed;
     left: 16px;
@@ -1006,6 +1046,9 @@
           </div>
           <div class="time" id="timeText">0:00 / 0:00</div>
         </div>
+        <div class="loop-row" id="loopRow" hidden>
+          <button type="button" class="loop-chip" id="loopChip">🔁 문장 반복 중 · 해제</button>
+        </div>
         <audio id="audio" preload="metadata" loop></audio>
       </div>
 
@@ -1087,6 +1130,8 @@
   const playLabel = document.getElementById('playLabel');
   const seek = document.getElementById('seek');
   const timeText = document.getElementById('timeText');
+  const loopRow = document.getElementById('loopRow');
+  const loopChip = document.getElementById('loopChip');
   const speedBtns = document.querySelectorAll('.speed-btn');
   const transBtn = document.getElementById('transBtn');
   const transBody = document.getElementById('transBody');
@@ -1124,6 +1169,19 @@
   let chatMode = null;
   let chatHistory = { write: [], ask: [] };
   let chatSending = false;
+
+  /* 문장 길게 누르기 → 한 문장 반복 상태 */
+  let loopIndex = -1;
+  let loopEl = null;
+  let loopRaf = 0;
+  let lpTimer = 0;
+  let lpPointerId = null;
+  let lpStartX = 0;
+  let lpStartY = 0;
+  let lpSentEl = null;
+  let suppressPassageClick = false;
+  const LONG_PRESS_MS = 450;
+  const LONG_PRESS_MOVE_PX = 10;
 
   function setChildren(el, nodes) {
     while (el.firstChild) el.removeChild(el.firstChild);
@@ -1169,6 +1227,7 @@
   }
 
   function jumpToPassageKeyword(idx) {
+    clearSentenceLoop();
     const passage = document.getElementById('passage');
     if (!passage) return;
     const target = passage.querySelector('.kw[data-kw="' + idx + '"]') || passage;
@@ -1183,6 +1242,7 @@
 
   function render(d) {
     data = d;
+    clearSentenceLoop();
     hideWordCard();
     document.title = 'Day ' + d.day + ' · 룩말영어';
     headTitle.textContent = 'Day ' + d.day + ' · 룩말영어';
@@ -1202,9 +1262,7 @@
       return firstPos(a) - firstPos(b);
     });
     d.vocab = vocabList;
-    setChildren(passage, (d.paragraphs || []).map(function (t) {
-      return buildHighlightedParagraph(t, vocabList);
-    }));
+    setChildren(passage, buildPassageParagraphs(d.paragraphs || [], vocabList, d.sentenceTimings));
 
     setChildren(transBody, (d.translation || []).map(function (t) {
       const p = document.createElement('p');
@@ -1295,6 +1353,7 @@
   }
 
   playBtn.addEventListener('click', function () {
+    clearSentenceLoop();
     if (audio.paused) {
       audio.play().catch(function () {});
     } else {
@@ -1317,9 +1376,13 @@
     audio.playbackRate = currentRate;
     updateUI();
   });
-  audio.addEventListener('timeupdate', updateUI);
+  audio.addEventListener('timeupdate', function () {
+    updateUI();
+    wrapLoopIfNeeded();
+  });
 
   seek.addEventListener('input', function () {
+    clearSentenceLoop();
     const dur = audio.duration || (data && data.durationSeconds) || 0;
     if (dur > 0) audio.currentTime = (Number(seek.value) / 100) * dur;
     updateUI();
@@ -3013,19 +3076,18 @@
     return items;
   }
 
-  /* 본문 단락을 단어 span + 핵심 표현 빨간 볼드(.kw[data-kw])로 다시 만든다. */
-  function buildHighlightedParagraph(text, vocabList) {
-    const p = document.createElement('p');
+  /* 글자·단어 span·핵심 표현 빨간 볼드(.kw[data-kw])를 parent 안에 차례로 채운다. */
+  function appendHighlightedInline(parent, text, vocabList) {
     const items = buildVocabPatterns(vocabList);
     if (!items.length) {
-      p.appendChild(wordizeText(text));
-      return p;
+      parent.appendChild(wordizeText(text));
+      return;
     }
     const re = new RegExp('\\b(' + items.map(function (it) { return it.pat; }).join('|') + ')\\b', 'gi');
     let last = 0;
     let m;
     while ((m = re.exec(text))) {
-      if (m.index > last) p.appendChild(wordizeText(text.slice(last, m.index)));
+      if (m.index > last) parent.appendChild(wordizeText(text.slice(last, m.index)));
       let hitIdx = -1;
       for (let i = 0; i < items.length; i++) {
         if (new RegExp('^' + items[i].pat + '$', 'i').test(m[0])) {
@@ -3037,11 +3099,71 @@
       strong.className = 'kw';
       if (hitIdx >= 0) strong.dataset.kw = String(hitIdx);
       strong.appendChild(wordizeText(m[0]));
-      p.appendChild(strong);
+      parent.appendChild(strong);
       last = m.index + m[0].length;
     }
-    if (last < text.length) p.appendChild(wordizeText(text.slice(last)));
+    if (last < text.length) parent.appendChild(wordizeText(text.slice(last)));
+  }
+
+  /* 본문 단락을 단어 span + 핵심 표현 빨간 볼드(.kw[data-kw])로 다시 만든다. */
+  function buildHighlightedParagraph(text, vocabList) {
+    const p = document.createElement('p');
+    appendHighlightedInline(p, text, vocabList);
     return p;
+  }
+
+  function normalizeSentence(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function splitParagraphSentences(text) {
+    const parts = [];
+    const re = /[^.!?]+[.!?]+["')\]]*(?:\s+|$)/g;
+    let m;
+    while ((m = re.exec(text))) parts.push(m[0]);
+    if (parts.join('') !== text) return null;
+    return parts;
+  }
+
+  /* sentenceTimings가 있으면 문장마다 보이지 않는 인라인 래퍼(.sent[data-sent])로 감싼 단락을 만든다.
+     문장이 타임스탬프와 하나라도 어긋나면 예전처럼 단락 전체를 그대로 그린다. */
+  function buildPassageParagraphs(paragraphs, vocabList, timings) {
+    const list = Array.isArray(timings) ? timings : [];
+    if (list.length) {
+      const split = [];
+      let ok = true;
+      let cursor = 0;
+      paragraphs.forEach(function (t) {
+        const parts = splitParagraphSentences(t);
+        if (!parts) { ok = false; return; }
+        const wrapped = [];
+        parts.forEach(function (part) {
+          const m = part.match(/^(\s*)([\s\S]*?)(\s*)$/);
+          const body = m ? m[2] : part;
+          const info = list[cursor];
+          if (!info || normalizeSentence(info.text) !== normalizeSentence(body)) { ok = false; return; }
+          wrapped.push({ lead: m ? m[1] : '', body: body, trail: m ? m[3] : '', idx: cursor });
+          cursor++;
+        });
+        split.push(wrapped);
+      });
+      if (ok && cursor === list.length) {
+        return split.map(function (wrapped) {
+          const p = document.createElement('p');
+          wrapped.forEach(function (w) {
+            if (w.lead) p.appendChild(document.createTextNode(w.lead));
+            const span = document.createElement('span');
+            span.className = 'sent';
+            span.dataset.sent = String(w.idx);
+            appendHighlightedInline(span, w.body, vocabList);
+            p.appendChild(span);
+            if (w.trail) p.appendChild(document.createTextNode(w.trail));
+          });
+          return p;
+        });
+      }
+    }
+    return paragraphs.map(function (t) { return buildHighlightedParagraph(t, vocabList); });
   }
 
   function renderTitleWords(text) {
@@ -3172,6 +3294,7 @@
   }
 
   function onWordTap(e) {
+    if (suppressPassageClick) { suppressPassageClick = false; return; }
     const target = e.target;
     if (!target || !target.closest) return;
     const kwEl = target.closest('.kw[data-kw]');
@@ -3227,8 +3350,127 @@
     });
   }
 
-  document.getElementById('passage').addEventListener('click', onWordTap);
+  /* ---------------- 본문 문장 길게 누르기 → 그 문장만 반복 ---------------- */
+  function loopTimingAt(idx) {
+    const list = data && Array.isArray(data.sentenceTimings) ? data.sentenceTimings : null;
+    if (!list) return null;
+    const t = list[idx];
+    if (!t) return null;
+    const start = Number(t.start);
+    const end = Number(t.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+    return { start: start, end: end };
+  }
+
+  function stopLoopWatch() {
+    if (loopRaf) { cancelAnimationFrame(loopRaf); loopRaf = 0; }
+  }
+
+  function wrapLoopIfNeeded() {
+    if (loopIndex < 0 || audio.paused) return;
+    const t = loopTimingAt(loopIndex);
+    if (!t) { clearSentenceLoop(); return; }
+    if (audio.currentTime >= t.end) {
+      try { audio.currentTime = t.start; } catch (err) {}
+      updateUI();
+    }
+  }
+
+  function startLoopWatch() {
+    stopLoopWatch();
+    if (typeof requestAnimationFrame !== 'function') return;
+    const tick = function () {
+      loopRaf = 0;
+      if (loopIndex < 0) return;
+      wrapLoopIfNeeded();
+      if (loopIndex >= 0) loopRaf = requestAnimationFrame(tick);
+    };
+    loopRaf = requestAnimationFrame(tick);
+  }
+
+  function clearSentenceLoop() {
+    if (loopIndex < 0 && !loopEl) return;
+    loopIndex = -1;
+    if (loopEl) loopEl.classList.remove('sentence-looping');
+    loopEl = null;
+    stopLoopWatch();
+    if (loopRow) loopRow.hidden = true;
+  }
+
+  function startSentenceLoop(idx) {
+    const t = loopTimingAt(idx);
+    if (!t) return false;
+    const passageEl = document.getElementById('passage');
+    const el = passageEl ? passageEl.querySelector('.sent[data-sent="' + idx + '"]') : null;
+    clearSentenceLoop();
+    loopIndex = idx;
+    loopEl = el;
+    if (el) el.classList.add('sentence-looping');
+    if (loopRow) loopRow.hidden = false;
+    try { audio.currentTime = t.start; } catch (err) {}
+    updateUI();
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(function () {});
+    startLoopWatch();
+    return true;
+  }
+
+  function toggleSentenceLoop(idx) {
+    if (loopIndex === idx) { clearSentenceLoop(); return; }
+    startSentenceLoop(idx);
+  }
+
+  function cancelLongPress() {
+    if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; }
+    lpSentEl = null;
+    lpPointerId = null;
+  }
+
+  function onPassagePointerDown(e) {
+    suppressPassageClick = false;
+    cancelLongPress();
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const sentEl = e.target && e.target.closest ? (e.target.closest('.sent[data-sent]') || e.target.closest('.w, .kw')) : null;
+    if (!sentEl) return;
+    lpPointerId = e.pointerId;
+    lpStartX = e.clientX;
+    lpStartY = e.clientY;
+    lpSentEl = sentEl;
+    lpTimer = setTimeout(function () {
+      lpTimer = 0;
+      if (!lpSentEl) return;
+      const firedEl = lpSentEl;
+      lpSentEl = null;
+      lpPointerId = null;
+      suppressPassageClick = true;
+      const idx = firedEl.dataset ? firedEl.dataset.sent : undefined;
+      if (idx === undefined || !loopTimingAt(Number(idx))) return; // 타임스탬프 없는 날은 조용히 무시
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+      toggleSentenceLoop(Number(idx));
+    }, LONG_PRESS_MS);
+  }
+
+  function onPassagePointerMove(e) {
+    if (!lpTimer || e.pointerId !== lpPointerId) return;
+    const dx = e.clientX - lpStartX;
+    const dy = e.clientY - lpStartY;
+    if (Math.sqrt(dx * dx + dy * dy) > LONG_PRESS_MOVE_PX) cancelLongPress();
+  }
+
+  function onPassagePointerEnd(e) {
+    if (lpPointerId !== null && e.pointerId === lpPointerId) cancelLongPress();
+  }
+
+  const passageWrap = document.getElementById('passage');
+  passageWrap.addEventListener('pointerdown', onPassagePointerDown);
+  passageWrap.addEventListener('pointermove', onPassagePointerMove);
+  passageWrap.addEventListener('pointerup', onPassagePointerEnd);
+  passageWrap.addEventListener('pointercancel', onPassagePointerEnd);
+  passageWrap.addEventListener('pointerleave', onPassagePointerEnd);
+  passageWrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  passageWrap.addEventListener('click', onWordTap);
   document.getElementById('title').addEventListener('click', onWordTap);
+  loopChip.addEventListener('click', function () { clearSentenceLoop(); });
 
   wordCloseEl.addEventListener('click', hideWordCard);
 
